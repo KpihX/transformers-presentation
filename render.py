@@ -43,9 +43,11 @@ def main() -> int:
         raise SystemExit(f"unknown mode {mode!r}; use check|figs|anims|deck|preview|all")
     if mode in ("figs", "all"):
         run(SCRIPTS / "figures" / "transformers_figs.py")
-        run(SCRIPTS / "figures" / "step_act1_figs.py")
-        run(SCRIPTS / "figures" / "step_act2_figs.py")
-        run(SCRIPTS / "figures" / "step_act3_figs.py")
+        run(SCRIPTS / "figures" / "s02_qkv_figs.py")
+        run(SCRIPTS / "figures" / "s03_mask_scale_figs.py")
+        run(SCRIPTS / "figures" / "s04_mha_pe_figs.py")
+        run(SCRIPTS / "figures" / "s05_block_lm_figs.py")
+        run(SCRIPTS / "figures" / "s06_transfer_figs.py")
     if mode in ("anims", "all"):
         pass  # v3: no video, no MP4, no animations to render
     if mode in ("check", "all"):

@@ -29,9 +29,11 @@ FIGS = BUILD / "figs"
 ANIM = BUILD / "anim"
 FIG_MODULES = (
     ROOT / "figures" / "transformers_figs.py",
-    ROOT / "figures" / "step_act1_figs.py",
-    ROOT / "figures" / "step_act2_figs.py",
-    ROOT / "figures" / "step_act3_figs.py",
+    ROOT / "figures" / "s02_qkv_figs.py",
+    ROOT / "figures" / "s03_mask_scale_figs.py",
+    ROOT / "figures" / "s04_mha_pe_figs.py",
+    ROOT / "figures" / "s05_block_lm_figs.py",
+    ROOT / "figures" / "s06_transfer_figs.py",
 )
 
 

@@ -3,13 +3,13 @@ kind: title
 status: final
 ---
 
-# Attention: how a Transformer reads a sentence
+# Transformers and Transfer Learning
 
-> Lab 6 - Transformer and Transfer Learning - CSC 51054
+> Lab 6: From One Review to a Pretrained Language Model (CSC_51054)
 
 ## Column {grey}
-One idea in five beats: a chain that forgets, a direct look, a mask, a block, and a result.
+One review ("Not a bad book"), five mechanisms: QKV, Causal Mask + sqrt(d_k), Multi-Head + PE, Stackable Block + KV Cache, Transfer Learning.
 
 ## Notes
 
-Hello. I built attention from scratch, checked it against PyTorch, and fine-tuned a pretrained checkpoint. My question: how does a model link a word to another far away in a 16-token sentence? Five beats: a chain that forgets, a direct look, the rules of the game, a block, and a measured result.
+Good morning. In Lab 6 I built a Transformer language model from scratch in PyTorch and fine-tuned it for sentiment classification. To tell one coherent story, I follow a single four-token review, "Not a bad book", across five steps: each step exposes a concrete flaw on this sentence and introduces the mechanism that solves it.

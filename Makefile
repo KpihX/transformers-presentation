@@ -12,19 +12,19 @@ check:  ## Dash hygiene gate FIRST, then bidirectional key validator
 	sh scripts/check-dashes.sh
 	uv run python scripts/check_keys.py
 
-figs:  ## Regenerate all metrics-synced progressive step PNGs and annex figures
-	uv run python scripts/figures/neural_ode_figs.py
+figs:  ## Regenerate all progressive step PNGs and annex figures
+	uv run python render.py figs
 
-anims:  ## Regenerate the 3 seamless 1280x720 looping MP4s and posters
-	uv run python scripts/figures/anims.py
+anims:  ## No video/MP4 (native OOXML click animations only)
+	@echo "No MP4 animations (native clickEffect only)"
 
-deck:  ## Assemble the PPTX (native click reveals + looping MP4s)
-	uv run python scripts/deck.py
+deck:  ## Assemble the PPTX (native click reveals)
+	uv run python render.py deck
 
 preview:  ## LibreOffice PDF export, pdftoppm PNGs and 6-up contact sheets
-	uv run python scripts/preview.py
+	uv run python render.py preview
 
-build: sync figs anims check deck preview  ## Full reproducible pipeline
+build: check figs deck preview  ## Full reproducible pipeline
 
 status:  ## Git status
 	@git status -sb
