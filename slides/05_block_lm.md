@@ -2,12 +2,12 @@
 kind: build
 status: final
 steps: s05_1, s05_2, s05_3, s05_4
-caption: Stackable blocks match PyTorch to 4.77e-7; KV caching turns quadratic O(n^2) decoding into linear O(n) (5x speedup).
+caption: Stackable blocks match PyTorch to 4.77×10⁻⁷; KV caching turns quadratic O(n²) decoding into linear O(n) (5× speedup).
 ---
 
 # 4. From One Block to a 4-Layer Language Model
 
-> residual stacking, causal pretraining, and 5x faster KV-cached decoding
+> residual stacking, causal pretraining, and 5× faster KV-cached decoding
 
 ## Notes
 

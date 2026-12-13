@@ -2,10 +2,10 @@
 kind: build
 status: final
 steps: s03_1, s03_2, s03_3, s03_4
-caption: Causal masking blocks future leaks in parallel training; scaling by 1/sqrt(d_k) prevents softmax saturation.
+caption: Causal masking blocks future leaks in parallel training; scaling by 1/√d prevents softmax saturation.
 ---
 
-# 2. Two Safeguards: Causal Mask and 1 / sqrt(d_k)
+# 2. Two Safeguards: Causal Mask and Score Scaling
 
 > training in one pass without cheating or vanishing gradients
 

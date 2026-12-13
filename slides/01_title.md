@@ -8,7 +8,7 @@ status: final
 > Lab 6: From One Review to a Pretrained Language Model (CSC_51054)
 
 ## Column {grey}
-One review ("Not a bad book"), five mechanisms: QKV, Causal Mask + sqrt(d_k), Multi-Head + PE, Stackable Block + KV Cache, Transfer Learning.
+One review ("Not a bad book"), five mechanisms: QKV, Causal Mask & Scaling, Multi-Head & PE, Stackable Block & KV Cache, Transfer Learning.
 
 ## Notes
 

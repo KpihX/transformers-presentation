@@ -1,10 +1,11 @@
-"""Slide 6 progressive figures: Transfer Learning Payoff & Honest Limits.
+"""Slide 6 (Publication Grade): Transfer Learning Payoff & Honest Limits.
 
-4 cumulative layers:
-  s06_1: Head swap on "Not a bad book" -> select_last_token("book") -> Positive!
-  s06_2: Lab 6 6-epoch validation accuracy (Pretrained vs From Scratch, 1,600 reviews)
-  s06_3: Attention routing vs Honest Limit (maps != causal explanation; <sos> sink 84%)
-  s06_4: Final synthesis badge
+Design principles:
+  - Open editorial white canvas, 100% real LaTeX math, zero raw ASCII underscores.
+  - Left top: clean Head Swap pipeline on "Not a bad book" -> select_last_token("book") -> POS.
+  - Left bottom: Honest Limit card with visual token-attention strip + <sos> sink (84%).
+  - Right: REAL matplotlib 6-epoch validation accuracy curve (Lab 6 Cell 59 verbatim)
+    with shaded transfer gain (+14.4 pts Epoch 1, +4.9 pts peak).
 """
 
 from __future__ import annotations
@@ -16,166 +17,150 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import style as S  # noqa: E402
-from example_data import ACC_PRETRAINED, ACC_SCRATCH, EPOCHS, HEAD_STATS_SOS, TOKENS  # noqa: E402
+from example_data import ACC_PRETRAINED, ACC_SCRATCH, EPOCHS, HEAD_STATS_SOS  # noqa: E402
 
 FIGURE_KEYS = ("s06_1", "s06_2", "s06_3", "s06_4")
 CANVAS = (9.16, 4.02)
 
 
-def _new_ax():
+def _rbox(ax, x, y, w, h, fc, ec, lw=1.1, rad=1.2, zorder=2):
+    p = FancyBboxPatch(
+        (x, y), w, h,
+        boxstyle=f"round,pad=0.3,rounding_size={rad}",
+        facecolor=fc, edgecolor=ec, linewidth=lw, zorder=zorder,
+    )
+    ax.add_patch(p)
+    return p
+
+
+def _draw_layer(stage: int) -> None:
     fig = S.slide_canvas(figsize=CANVAS)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
-    return fig, ax
 
-
-def _box(ax, x, y, w, h, fc, ec, lw=1.1, rad=1.1, zorder=2):
-    patch = FancyBboxPatch(
-        (x, y), w, h,
-        boxstyle=f"round,pad=0.25,rounding_size={rad}",
-        facecolor=fc, edgecolor=ec, linewidth=lw, zorder=zorder,
-    )
-    ax.add_patch(patch)
-    return patch
-
-
-def _draw_layer(stage: int) -> None:
-    fig, ax = _new_ax()
-
-    # Running example badge
-    _box(ax, 1.5, 90.0, 44.5, 7.5, S.WASH, S.BLUE_L, lw=1.0, rad=1.2)
-    ax.text(23.75, 93.75, 'Same Review:  ["Not", "a", "bad", "book"]  ->  POS',
-            ha="center", va="center", fontsize=8.6, fontweight="bold",
-            color=S.BLUE_D, fontfamily=S.HEAD)
+    # Subtle vertical divider
+    ax.plot([47.8, 47.8], [12.5, 96.5], color=S.GREY_P, lw=1.1)
 
     # ------------------------------------------------------------------
     # STAGE 1: Head Swap & Last-Token Readout on "Not a bad book"
     # ------------------------------------------------------------------
-    _box(ax, 1.5, 58.0, 45.5, 29.0, S.PAPER, S.BLUE_L, lw=1.2, rad=1.5)
-    ax.text(24.25, 83.2, "1. Head Swap + select_last_token",
-            ha="center", va="center", fontsize=9.4, fontweight="bold",
-            color=S.BLUE_D, fontfamily=S.HEAD)
+    ax.text(1.8, 95.2, "1. HEAD SWAP ON \"Not a bad book\"", ha="left", va="center",
+            fontsize=8.8, fontweight="bold", color=S.BLUE_D, fontfamily=S.HEAD)
 
-    # Pipeline: 4-layer Backbone -> last token "book" -> Linear(200->2) -> POS
-    _box(ax, 3.2, 65.5, 13.5, 12.5, S.BLUE_P, S.BLUE, lw=1.1, rad=0.9)
-    ax.text(9.95, 71.75, "Pretrained\n4-Layer LM\n(loaded)", ha="center", va="center",
-            fontsize=7.6, fontweight="bold", color=S.BLUE_D)
+    # Clean 3-stage pipeline
+    _rbox(ax, 1.8, 70.5, 13.5, 18.0, "#EDF4FC", S.BLUE, lw=1.3, rad=1.2)
+    ax.text(8.55, 79.5, "Pretrained\n4-Layer LM\n(loaded)", ha="center", va="center",
+            fontsize=8.6, fontweight="bold", color=S.BLUE_D)
 
-    ax.add_patch(FancyArrowPatch((17.0, 71.75), (19.8, 71.75),
-                                 arrowstyle="-|>", mutation_scale=9, lw=1.3, color=S.BLUE))
+    ax.add_patch(FancyArrowPatch((15.8, 79.5), (18.8, 79.5),
+                                 arrowstyle="-|>", mutation_scale=11, lw=1.6, color=S.BLUE))
 
-    _box(ax, 20.0, 65.5, 11.8, 12.5, "#FEF6E7", S.AMBER, lw=1.1, rad=0.9)
-    ax.text(25.9, 71.75, 'Last token\n"book"\n(sees all)', ha="center", va="center",
-            fontsize=7.6, fontweight="bold", color=S.INK)
+    _rbox(ax, 19.2, 70.5, 12.2, 18.0, "#FEF8EC", S.AMBER, lw=1.3, rad=1.2)
+    ax.text(25.3, 79.5, 'Last token\n"book"\n(sees all)', ha="center", va="center",
+            fontsize=8.6, fontweight="bold", color=S.INK)
 
-    ax.add_patch(FancyArrowPatch((32.1, 71.75), (34.9, 71.75),
-                                 arrowstyle="-|>", mutation_scale=9, lw=1.3, color=S.TEAL))
+    ax.add_patch(FancyArrowPatch((31.9, 79.5), (34.9, 79.5),
+                                 arrowstyle="-|>", mutation_scale=11, lw=1.6, color=S.TEAL))
 
-    _box(ax, 35.1, 65.5, 10.3, 12.5, "#E8F6F3", S.TEAL, lw=1.3, rad=0.9)
-    ax.text(40.25, 71.75, "2-Class\nHead\n-> POS", ha="center", va="center",
-            fontsize=7.8, fontweight="bold", color=S.TEAL)
+    _rbox(ax, 35.3, 70.5, 10.6, 18.0, "#EDF8F6", S.TEAL, lw=1.5, rad=1.2)
+    ax.text(40.6, 79.5, "Linear\n" + r"$200 \to 2$" + "\nPOS", ha="center", va="center",
+            fontsize=8.8, fontweight="bold", color=S.TEAL)
 
-    ax.text(24.25, 61.0, "Replace LM head (200 -> 50,001) by sentiment head (200 -> 2)",
-            ha="center", va="center", fontsize=7.4, color=S.GREY, fontweight="bold")
+    ax.text(23.8, 63.5, r"Swap LM head ($200 \to 50{,}001$) for 2-class sentiment head",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color=S.GREY)
 
     # ------------------------------------------------------------------
-    # STAGE 2: Lab 6 6-Epoch Accuracy Curves (right panel, real Cell 59 data)
+    # STAGE 2: Real Matplotlib 6-Epoch Validation Accuracy Plot (Lab 6 Cell 59)
     # ------------------------------------------------------------------
     if stage >= 2:
-        _box(ax, 49.5, 13.5, 49.0, 84.0, S.WASH, S.BLUE, lw=1.3, rad=1.6)
-        ax.text(74.0, 93.2, "2. Lab 6 Result: 1,600 Book Reviews (6 Epochs)",
-                ha="center", va="center", fontsize=9.6, fontweight="bold",
+        ax.text(50.2, 95.2, "2. LAB 6 BENCHMARK: 1,600 FRENCH BOOK REVIEWS",
+                ha="left", va="center", fontsize=8.8, fontweight="bold",
                 color=S.BLUE_D, fontfamily=S.HEAD)
 
-        # Plot area
-        px0, py0, pw, ph = 56.5, 36.5, 38.5, 48.0
-        _box(ax, px0, py0, pw, ph, S.PAPER, S.GREY_L, lw=0.8, rad=0.5, zorder=1)
+        ax_acc = fig.add_axes([0.555, 0.255, 0.420, 0.620])
+        pre_pct = [a * 100 for a in ACC_PRETRAINED]
+        scr_pct = [a * 100 for a in ACC_SCRATCH]
 
-        # Y gridlines (0.60, 0.65, 0.70, 0.75, 0.80)
-        ymin, ymax = 0.58, 0.83
-        def map_x(ep):
-            return px0 + ((ep - 0.7) / 5.6) * pw
+        ax_acc.plot(EPOCHS, pre_pct, color=S.BLUE, lw=2.6, marker="o", ms=6.5,
+                    label="Pretrained backbone (fine-tuned)", zorder=4)
+        ax_acc.plot(EPOCHS, scr_pct, color=S.CORAL, lw=2.3, marker="s", ms=6.0, ls="--",
+                    label="From scratch (random init)", zorder=4)
+        ax_acc.fill_between(EPOCHS, scr_pct, pre_pct, color=S.BLUE_P, alpha=0.35, zorder=2)
 
-        def map_y(acc):
-            return py0 + ((acc - ymin) / (ymax - ymin)) * ph
+        # Epoch 1 transfer jump annotation
+        ax_acc.annotate("", xy=(1, pre_pct[0] - 0.5), xytext=(1, scr_pct[0] + 0.5),
+                        arrowprops=dict(arrowstyle="<->", color=S.TEAL, lw=1.6))
+        ax_acc.text(1.16, 68.5, "+14.4 pts\nEpoch 1", ha="left", va="center",
+                    fontsize=8.6, fontweight="bold", color=S.TEAL)
 
-        for yv in (0.60, 0.65, 0.70, 0.75, 0.80):
-            yy = map_y(yv)
-            ax.plot([px0, px0 + pw], [yy, yy], color=S.GREY_P, lw=0.8, zorder=1)
-            ax.text(px0 - 1.2, yy, f"{int(yv * 100)}%", ha="right", va="center",
-                    fontsize=7.4, color=S.GREY)
+        # Clean point callouts (zero line overlap!)
+        ax_acc.text(1.0, pre_pct[0] + 1.1, "75.9%", ha="center", va="bottom",
+                    fontsize=8.8, fontweight="bold", color=S.BLUE_D)
+        ax_acc.text(5.0, pre_pct[4] + 1.1, "Peak 79.8%", ha="center", va="bottom",
+                    fontsize=9.0, fontweight="bold", color=S.BLUE_D)
+        ax_acc.text(1.0, scr_pct[0] - 1.3, "61.5%", ha="center", va="top",
+                    fontsize=8.8, fontweight="bold", color=S.CORAL)
+        ax_acc.text(4.0, scr_pct[3] + 0.9, "Peak 74.9%", ha="center", va="bottom",
+                    fontsize=8.6, fontweight="bold", color=S.CORAL)
 
-        for ep in EPOCHS:
-            xx = map_x(ep)
-            ax.text(xx, py0 - 2.6, f"Ep {ep}", ha="center", va="center",
-                    fontsize=7.4, color=S.GREY, fontweight="bold")
+        ax_acc.set_xlim(0.65, 6.35)
+        ax_acc.set_ylim(57.5, 84.0)
+        ax_acc.set_xticks(EPOCHS)
+        ax_acc.set_xticklabels([f"Ep {e}" for e in EPOCHS], fontsize=9.0, fontweight="bold", color=S.INK)
+        ax_acc.set_yticks([60, 65, 70, 75, 80])
+        ax_acc.set_yticklabels(["60%", "65%", "70%", "75%", "80%"], fontsize=8.6, color=S.GREY)
+        ax_acc.set_ylabel("Validation accuracy", fontsize=9.2, fontweight="bold", color=S.GREY)
+        ax_acc.grid(color=S.GREY_P, lw=0.8, zorder=0)
+        ax_acc.spines["top"].set_visible(False)
+        ax_acc.spines["right"].set_visible(False)
+        ax_acc.spines["left"].set_color(S.GREY_L)
+        ax_acc.spines["bottom"].set_color(S.GREY_L)
+        ax_acc.legend(frameon=True, facecolor=S.PAPER, edgecolor=S.GREY_P,
+                      fontsize=8.4, loc="lower right")
 
-        xs_e = [map_x(ep) for ep in EPOCHS]
-        y_pre = [map_y(a) for a in ACC_PRETRAINED]
-        y_scr = [map_y(a) for a in ACC_SCRATCH]
-
-        ax.plot(xs_e, y_pre, color=S.BLUE, lw=2.3, marker="o", ms=5.5, zorder=4)
-        ax.plot(xs_e, y_scr, color=S.CORAL, lw=2.1, marker="s", ms=5.0, ls="--", zorder=4)
-
-        # Direct callout labels (no overlap!)
-        ax.text(xs_e[0] + 0.6, y_pre[0] + 3.0, "75.9%", ha="left", va="bottom",
-                fontsize=8.0, fontweight="bold", color=S.BLUE_D)
-        ax.text(xs_e[4], y_pre[4] + 2.8, "Peak 79.8%", ha="center", va="bottom",
-                fontsize=8.2, fontweight="bold", color=S.BLUE_D)
-        ax.text(xs_e[0] + 1.4, y_scr[0] - 2.2, "61.5%", ha="left", va="top",
-                fontsize=8.0, fontweight="bold", color=S.CORAL)
-        ax.text(xs_e[3], y_scr[3] + 2.6, "Peak 74.9%", ha="center", va="bottom",
-                fontsize=8.0, fontweight="bold", color=S.CORAL)
-
-        # Legend pills cleanly below plot
-        _box(ax, 53.0, 24.5, 20.5, 6.2, S.BLUE_P, S.BLUE, lw=1.0, rad=0.8)
-        ax.text(63.25, 27.6, "Pretrained  (+14.4 pts Ep 1)", ha="center", va="center",
-                fontsize=7.5, fontweight="bold", color=S.BLUE_D)
-        _box(ax, 75.5, 24.5, 20.5, 6.2, "#FDECEE", S.CORAL, lw=1.0, rad=0.8)
-        ax.text(85.75, 27.6, "From scratch  (overfits)", ha="center", va="center",
-                fontsize=7.5, fontweight="bold", color=S.CORAL)
-
-        ax.text(74.0, 17.5, "Final epoch: 78.7% vs 73.8%  |  Pretraining acts as regularizer",
-                ha="center", va="center", fontsize=7.8, fontweight="bold", color=S.TEAL)
+        ax.text(74.2, 14.5,
+                r"Final epoch: $78.7\%$ vs $73.8\%$  |  Pretraining acts as regularizer",
+                ha="center", va="center", fontsize=8.6, fontweight="bold", color=S.TEAL)
 
     # ------------------------------------------------------------------
-    # STAGE 3: Attention Routing vs Honest Limit (bottom-left panel)
+    # STAGE 3: Honest Limit Card (Attention != Causal Explanation)
     # ------------------------------------------------------------------
     if stage >= 3:
-        _box(ax, 1.5, 13.5, 45.5, 41.5, "#FDECEE", S.CORAL, lw=1.2, rad=1.5)
-        ax.text(24.25, 51.2, "3. Honest Limit: Attention != Explanation",
-                ha="center", va="center", fontsize=9.4, fontweight="bold",
+        _rbox(ax, 1.8, 13.0, 44.1, 44.5, "#FDF2F3", S.CORAL, lw=1.2, rad=1.4)
+        ax.text(23.85, 53.0, r"3. HONEST LIMIT: ATTENTION $\neq$ EXPLANATION",
+                ha="center", va="center", fontsize=8.8, fontweight="bold",
                 color=S.CORAL, fontfamily=S.HEAD)
 
-        # Last-token attention highlight on our exact review
-        ax.text(24.25, 44.5, 'Last-token attention on "Not a bad book":',
-                ha="center", va="center", fontsize=8.0, fontweight="bold", color=S.INK)
-        tok_ws = [("Not", 0.42, "#FAD7A0"), ("a", 0.08, S.PAPER), ("bad", 0.36, "#F8C471"), ("book", 0.14, S.WASH)]
+        # Last-token attention highlight strip on our exact sentence
+        ax.text(23.85, 45.8, 'Last-token attention on "Not a bad book":',
+                ha="center", va="center", fontsize=8.4, fontweight="bold", color=S.INK)
+        tok_ws = [("Not", 0.42, "#FAD7A0"), ("a", 0.08, S.PAPER),
+                  ("bad", 0.36, "#F8C471"), ("book", 0.14, S.WASH)]
         for idx, (tok, wv, bg) in enumerate(tok_ws):
-            tx = 4.5 + idx * 10.2
-            _box(ax, tx, 34.5, 9.0, 7.2, bg, S.AMBER if wv > 0.3 else S.GREY_L, lw=1.0, rad=0.7)
-            ax.text(tx + 4.5, 38.1, f'"{tok}"', ha="center", va="center",
-                    fontsize=8.2, fontweight="bold", color=S.INK)
+            tx = 3.8 + idx * 10.2
+            _rbox(ax, tx, 34.8, 9.2, 7.8, bg, S.AMBER if wv > 0.3 else S.GREY_L, lw=1.0, rad=0.8)
+            ax.text(tx + 4.6, 38.7, f'"{tok}"', ha="center", va="center",
+                    fontsize=9.0, fontweight="bold", color=S.INK)
 
-        # Two crisp bullet takeaways (key terms, not prose)
-        ax.text(4.0, 27.0, "- Shows information routing, NOT causal proof of decision",
-                ha="left", va="center", fontsize=7.9, fontweight="bold", color=S.INK)
-        ax.text(4.0, 21.0, f"- Softmax rows sum to 1 -> <sos> absorbs up to {int(HEAD_STATS_SOS*100)}% (no-op sink)",
-                ha="left", va="center", fontsize=7.9, fontweight="bold", color=S.CORAL)
-        ax.text(4.0, 15.8, "- Final layer mixes values through FFN + residual paths",
-                ha="left", va="center", fontsize=7.8, color=S.GREY)
+        # Crisp key-term takeaways
+        ax.text(3.8, 27.6, r"$\bullet$ Shows routing, NOT causal proof of decision",
+                ha="left", va="center", fontsize=8.4, fontweight="bold", color=S.INK)
+        ax.text(3.8, 21.4,
+                rf"$\bullet$ Softmax sums to 1 $\Rightarrow$ $\langle\mathrm{{sos}}\rangle$ absorbs {int(HEAD_STATS_SOS*100)}% (no-op)",
+                ha="left", va="center", fontsize=8.3, fontweight="bold", color=S.CORAL)
+        ax.text(3.8, 15.8, r"$\bullet$ Deep FFN + residuals mix values across layers",
+                ha="left", va="center", fontsize=8.2, color=S.GREY)
 
     # ------------------------------------------------------------------
     # STAGE 4: Final Takeaway Banner
     # ------------------------------------------------------------------
     if stage >= 4:
-        _box(ax, 1.5, 1.2, 97.0, 8.8, "#E8F6F3", S.TEAL, lw=1.3, rad=1.2)
-        ax.text(50.0, 5.6,
-                "Takeaway:  Self-supervised syntax + direct attention = fast, regularized transfer on small labeled data",
-                ha="center", va="center", fontsize=8.8, fontweight="bold",
-                color=S.TEAL, fontfamily=S.HEAD)
+        _rbox(ax, 1.8, 0.8, 96.6, 8.2, "#EDF8F6", S.TEAL, lw=1.2, rad=1.0)
+        ax.text(50.1, 4.9,
+                r"Takeaway:  Direct attention + self-supervised pretraining $\Rightarrow$ fast, regularized transfer",
+                ha="center", va="center", fontsize=9.6, fontweight="bold", color=S.TEAL)
 
     S.save_fig(fig, f"s06_{stage}")
 

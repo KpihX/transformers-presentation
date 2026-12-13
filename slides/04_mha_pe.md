@@ -2,12 +2,12 @@
 kind: build
 status: final
 steps: s04_1, s04_2, s04_3, s04_4
-caption: Multi-head attention runs parallel views at 4d^2 cost; sinusoidal PE restores word order while preserving shape (B, T, d).
+caption: Multi-head attention runs parallel views at 4d² cost; sinusoidal PE restores word order while preserving shape (B, T, d).
 ---
 
 # 3. Multi-Head Attention and Positional Encoding
 
-> parallel views at the same 4d^2 parameter cost, plus word order
+> parallel views at the same 4d² parameter cost, plus word order
 
 ## Notes
 

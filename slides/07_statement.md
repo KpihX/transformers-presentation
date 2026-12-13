@@ -5,7 +5,7 @@ status: final
 
 # Direct access replaced recurrence; pretraining turns syntax into transfer.
 
-> One review ("Not a bad book"), five mechanisms: QKV, Causal Mask + sqrt(d_k), Multi-Head + PE, Block + KV Cache, Transfer Learning.
+> One review ("Not a bad book"), five mechanisms: QKV, Causal Mask & Scaling, Multi-Head & PE, Block & KV Cache, Transfer Learning.
 
 ## Notes
 
