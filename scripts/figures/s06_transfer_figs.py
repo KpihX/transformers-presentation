@@ -103,9 +103,9 @@ def _draw_layer(stage: int) -> None:
                         label=r"Uniform guess: $\ln(50\,001) = 10.82$")
         ax_loss.plot(STEPS_PT, LOSS_PT, color=S.BLUE, lw=2.6, marker="o",
                      markersize=6.5, label="Lab 6 pretraining (150 steps, 3 s)")
-        ax_loss.annotate("7.32 at step 150\n(12h pretrained checkpoint\nloaded next)",
-                         xy=(150, 7.32), xytext=(78, 8.85),
-                         fontsize=8.5, fontweight="bold", color=S.BLUE_D,
+        ax_loss.annotate("7.32 at step 150",
+                         xy=(150, 7.32), xytext=(102, 8.85),
+                         fontsize=8.8, fontweight="bold", color=S.BLUE_D,
                          arrowprops=dict(arrowstyle="->", color=S.BLUE_D, lw=1.4))
         ax_loss.set_xlim(18, 158)
         ax_loss.set_ylim(6.7, 11.45)
@@ -306,23 +306,27 @@ def _draw_layer(stage: int) -> None:
                      fontsize=8.6, loc="upper left")
 
         # Right side: 3 clean payoff cards
-        _rbox(ax, 57.5, 57.5, 38.2, 18.0, "#EEF4FB", S.BLUE, lw=1.1, rad=1.0)
-        ax.text(76.6, 70.8, "1. Transfer Learning Payoff", ha="center", va="center",
-                fontsize=10.0, fontweight="bold", color=S.BLUE_D)
-        ax.text(76.6, 62.5, "+14.4 pts on Epoch 1 (75.9% vs 61.5%)\nPeak 79.8% vs 74.9% on 1,600 reviews",
-                ha="center", va="center", fontsize=9.1, color=S.INK)
+        _rbox(ax, 57.5, 59.0, 38.2, 16.5, "#EEF4FB", S.BLUE, lw=1.1, rad=1.0)
+        ax.text(76.6, 71.2, "1. Transfer Learning Payoff", ha="center", va="center",
+                fontsize=9.8, fontweight="bold", color=S.BLUE_D)
+        ax.text(76.6, 63.6, "+14.4 pts on Epoch 1 (75.9% vs 61.5%)\nPeak 79.8% vs 74.9% on 1,600 reviews",
+                ha="center", va="center", fontsize=8.9, color=S.INK)
 
-        _rbox(ax, 57.5, 36.2, 38.2, 18.0, "#FDF2F3", S.CORAL, lw=1.1, rad=1.0)
-        ax.text(76.6, 49.5, "2. Honest Interpretability", ha="center", va="center",
-                fontsize=10.0, fontweight="bold", color=S.CORAL)
-        ax.text(76.6, 41.2, "L4H1 dumps 0.84 on neutral <sos>\nAttention = routing, not causal proof",
-                ha="center", va="center", fontsize=9.1, color=S.INK)
+        _rbox(ax, 57.5, 39.8, 38.2, 16.5, "#FDF2F3", S.CORAL, lw=1.1, rad=1.0)
+        ax.text(76.6, 52.0, "2. Honest Interpretability", ha="center", va="center",
+                fontsize=9.8, fontweight="bold", color=S.CORAL)
+        ax.text(76.6, 44.4, "L4H1 dumps 0.84 on neutral <sos>\nAttention = routing, not causal proof",
+                ha="center", va="center", fontsize=8.9, color=S.INK)
 
-        _rbox(ax, 57.5, 14.8, 38.2, 18.0, "#EDF8F6", S.TEAL, lw=1.1, rad=1.0)
-        ax.text(76.6, 28.1, "3. Compute vs Memory Trade-Off", ha="center", va="center",
-                fontsize=10.0, fontweight="bold", color=S.TEAL)
-        ax.text(76.6, 19.8, "5.0× faster CPU decoding (same text)\nScale cost: 2 GiB cache (32L, fp16 — Annex 3)",
-                ha="center", va="center", fontsize=9.1, color=S.INK)
+        _rbox(ax, 57.5, 14.2, 38.2, 22.8, "#EDF8F6", S.TEAL, lw=1.1, rad=1.0)
+        ax.text(76.6, 33.2, "3. Compute vs Memory Trade-Off", ha="center", va="center",
+                fontsize=9.8, fontweight="bold", color=S.TEAL)
+        ax.text(76.6, 26.8,
+                r"$\mathrm{RAM}_{\mathrm{KV}} = 2 \cdot L \cdot T \cdot d \cdot b$  (K & V, $b$ bytes)",
+                ha="center", va="center", fontsize=9.3, color=S.INK)
+        ax.text(76.6, 19.6,
+                r"Ex ($L=32, T=d=4096, \mathrm{fp16}$): $2\!\times\!32\!\times\!4096^2\!\times\!2\,\mathrm{B} = \mathbf{2\;\mathrm{GiB}}$",
+                ha="center", va="center", fontsize=8.3, fontweight="bold", color=S.TEAL)
 
     S.save_fig(fig, f"s06_{stage}")
 
