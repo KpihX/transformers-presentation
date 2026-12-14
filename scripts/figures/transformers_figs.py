@@ -55,7 +55,7 @@ def a01_formulas():
          r"$[Q \mid K \mid V] = X W_{QKV}^\top + b_{QKV} \in \mathbb{R}^{B \times T \times 3d},\;\; W_{QKV} \in \mathbb{R}^{3d \times d}$",
          BLUE),
         (74, "02",
-         r"$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\dfrac{QK^\top}{\sqrt{d_k}} + M_{\mathrm{causal}}\right)V \in \mathbb{R}^{B \times h \times T \times d_v}$",
+         r"$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\dfrac{QK^\top}{\sqrt{d_k}} + M_{\mathrm{causal}}\right)V \in \mathbb{R}^{B \times h \times T \times d_v}\;\;(M_{ij}\in\{0,-\infty\})$",
          BLUE),
         (58, "03",
          r"$\mathrm{MHA}(X) = \mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\,W_O^\top + b_O \in \mathbb{R}^{B \times T \times d}\;\;(4d^2\!+\!4d\;\mathrm{params})$",

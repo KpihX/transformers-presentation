@@ -131,7 +131,7 @@ def _draw_layer(stage: int) -> None:
                 ha="center", va="center", fontsize=8.2, color=S.GREY)
 
         # Real matplotlib axes for attention weights of "bad"
-        ax_bar = fig.add_axes([0.585, 0.395, 0.345, 0.312])
+        ax_bar = fig.add_axes([0.585, 0.418, 0.345, 0.295])
         w_bad = W_CAUSAL[2]
         y_pos = np.arange(4)[::-1]
         colors = [S.BLUE, S.GREY_L, S.CORAL, S.GREY_P]
@@ -156,21 +156,23 @@ def _draw_layer(stage: int) -> None:
                         fontweight="bold" if idx == 0 else "normal",
                         color=S.BLUE_D if idx == 0 else S.GREY)
 
-        # Polarity flip result card (100% dynamically formatted from example_data!)
+        # Polarity flip result card (EXACT 2D vector calculation in R^2!)
         w0, w1, w2 = W_CAUSAL[2, 0], W_CAUSAL[2, 1], W_CAUSAL[2, 2]
-        v0, v1, v2 = V_POL[0, 1], V_POL[1, 1], V_POL[2, 1]
-        z_pol = OUT_CAUSAL[2, 1]
+        v0x, v0y = V_POL[0, 0], V_POL[0, 1]
+        v1x, v1y = V_POL[1, 0], V_POL[1, 1]
+        v2x, v2y = V_POL[2, 0], V_POL[2, 1]
+        zx, zy = OUT_CAUSAL[2, 0], OUT_CAUSAL[2, 1]
 
-        _rbox(ax, 52.2, 11.2, 46.2, 23.2, "#EDF8F6", S.TEAL, lw=1.2, rad=1.4)
-        ax.text(75.3, 30.2,
-                r"$\mathbf{z}_{\mathrm{bad}} = \sum_{j} A_{\mathrm{bad}, j}\,\mathbf{v}_j \in \mathbb{R}^{d_v}$",
-                ha="center", va="center", fontsize=10.6, color=S.TEAL)
-        ax.text(75.3, 22.6,
-                rf"${w0:.2f}({v0:+.1f}) + {w1:.2f}({v1:+.1f}) + {w2:.2f}({v2:+.1f}) = \mathbf{{{z_pol:+.2f}}}$",
-                ha="center", va="center", fontsize=9.8, color=S.INK)
-        ax.text(75.3, 15.2,
-                rf'Polarity of "bad" flips:  ${v2:+.2f}\;\mathrm{{(NEG)}} \;\longrightarrow\; {z_pol:+.2f}\;\mathrm{{(POS)}}$',
-                ha="center", va="center", fontsize=9.4, fontweight="bold", color=S.TEAL)
+        _rbox(ax, 52.2, 11.0, 46.2, 23.0, "#EDF8F6", S.TEAL, lw=1.2, rad=1.4)
+        ax.text(75.3, 29.8,
+                r"$\mathbf{z}_{\mathrm{bad}} = \sum_{j=1}^{4} A_{\mathrm{bad}, j}\,\mathbf{v}_j \in \mathbb{R}^{2}$",
+                ha="center", va="center", fontsize=9.8, color=S.TEAL)
+        ax.text(75.3, 22.0,
+                rf"$\approx {w0:.2f}[{v0x:.1f},{v0y:+.1f}] + {w1:.2f}[{v1x:.1f},{v1y:+.1f}] + {w2:.2f}[{v2x:.1f},{v2y:+.1f}] = \mathbf{{[{zx:.2f},\; {zy:+.2f}]}}$",
+                ha="center", va="center", fontsize=8.2, color=S.INK)
+        ax.text(75.3, 14.8,
+                rf'Sentiment coord. $(\mathbf{{z}}_{{\mathrm{{bad}}}})_2$:  ${v2y:+.2f}\;\mathrm{{(NEG)}} \;\longrightarrow\; {zy:+.2f}\;\mathrm{{(POS)}}$',
+                ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.TEAL)
 
     # ------------------------------------------------------------------
     # STAGE 4: Crisp Bottom Narrative Cliffhanger

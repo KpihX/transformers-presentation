@@ -155,14 +155,15 @@ def _draw_layer(stage: int) -> None:
 
         ax_pe = fig.add_axes([0.585, 0.21, 0.390, 0.355])
         p_cont = np.linspace(-0.15, 3.25, 200)
-        ax_pe.plot(p_cont, np.sin(p_cont * 1.8), color=S.BLUE, lw=2.0, label=r"high freq ($i=0$)")
-        ax_pe.plot(p_cont, np.cos(p_cont * 0.75), color=S.TEAL, lw=2.0, ls="--", label=r"low freq ($i=1$)")
+        # Authentic Vaswani/Lab 6 PE curves for i = 0: sin(p) and cos(p)
+        ax_pe.plot(p_cont, np.sin(p_cont), color=S.BLUE, lw=2.0, label=r"$\mathrm{PE}_{(p,0)} = \sin(p)$")
+        ax_pe.plot(p_cont, np.cos(p_cont), color=S.TEAL, lw=2.0, ls="--", label=r"$\mathrm{PE}_{(p,1)} = \cos(p)$")
         ax_pe.axhline(0, color=S.GREY_P, lw=0.9)
 
         for p, tok in enumerate(TOKENS):
             ax_pe.axvline(p, color=S.GREY_P, lw=0.8, ls=":")
-            ax_pe.scatter([p], [np.sin(p * 1.8)], s=42, color=S.BLUE_D, zorder=5)
-            ax_pe.scatter([p], [np.cos(p * 0.75)], s=36, color=S.TEAL, zorder=5)
+            ax_pe.scatter([p], [np.sin(p)], s=42, color=S.BLUE_D, zorder=5)
+            ax_pe.scatter([p], [np.cos(p)], s=36, color=S.TEAL, zorder=5)
 
         ax_pe.set_xticks([0, 1, 2, 3])
         ax_pe.set_xticklabels([f'p={i}\n"{t}"' for i, t in enumerate(TOKENS)],
