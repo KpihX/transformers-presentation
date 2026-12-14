@@ -49,27 +49,27 @@ def _draw_layer(stage: int) -> None:
     ax.text(1.8, 95.2, "1. HEAD SWAP ON \"Not a bad book\"", ha="left", va="center",
             fontsize=8.8, fontweight="bold", color=S.BLUE_D, fontfamily=S.HEAD)
 
-    # Clean 3-stage pipeline
+    # Clean 3-stage pipeline with exact shapes
     _rbox(ax, 1.8, 70.5, 13.5, 18.0, "#EDF4FC", S.BLUE, lw=1.3, rad=1.2)
-    ax.text(8.55, 79.5, "Pretrained\n4-Layer LM\n(loaded)", ha="center", va="center",
-            fontsize=8.6, fontweight="bold", color=S.BLUE_D)
+    ax.text(8.55, 79.5, "Pretrained\n4-Layer LM\n" + r"$(B, T, 200)$", ha="center", va="center",
+            fontsize=8.3, fontweight="bold", color=S.BLUE_D)
 
     ax.add_patch(FancyArrowPatch((15.8, 79.5), (18.8, 79.5),
                                  arrowstyle="-|>", mutation_scale=11, lw=1.6, color=S.BLUE))
 
     _rbox(ax, 19.2, 70.5, 12.2, 18.0, "#FEF8EC", S.AMBER, lw=1.3, rad=1.2)
-    ax.text(25.3, 79.5, 'Last token\n"book"\n(sees all)', ha="center", va="center",
-            fontsize=8.6, fontweight="bold", color=S.INK)
+    ax.text(25.3, 79.5, 'Last token\n"book"\n' + r"$(B, 200)$", ha="center", va="center",
+            fontsize=8.3, fontweight="bold", color=S.INK)
 
     ax.add_patch(FancyArrowPatch((31.9, 79.5), (34.9, 79.5),
                                  arrowstyle="-|>", mutation_scale=11, lw=1.6, color=S.TEAL))
 
     _rbox(ax, 35.3, 70.5, 10.6, 18.0, "#EDF8F6", S.TEAL, lw=1.5, rad=1.2)
-    ax.text(40.6, 79.5, "Linear\n" + r"$200 \to 2$" + "\nPOS", ha="center", va="center",
-            fontsize=8.8, fontweight="bold", color=S.TEAL)
+    ax.text(40.6, 79.5, "Linear\n" + r"$(B, 2)$" + "\nPOS", ha="center", va="center",
+            fontsize=8.4, fontweight="bold", color=S.TEAL)
 
-    ax.text(23.8, 63.5, r"Swap LM head ($200 \to 50{,}001$) for 2-class sentiment head",
-            ha="center", va="center", fontsize=8.4, fontweight="bold", color=S.GREY)
+    ax.text(23.8, 63.5, r"Swap LM head ($200 \to 50{,}001$) for $W_{\mathrm{clf}}^\top + b_{\mathrm{clf}}$ ($200 \to 2$)",
+            ha="center", va="center", fontsize=8.2, fontweight="bold", color=S.GREY)
 
     # ------------------------------------------------------------------
     # STAGE 2: Real Matplotlib 6-Epoch Validation Accuracy Plot (Lab 6 Cell 59)

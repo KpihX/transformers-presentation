@@ -1,11 +1,10 @@
-"""Slide 4 (Publication Grade): Multi-Head Attention + Sinusoidal PE on "Not a bad book".
+"""Slide 4 (Lab-6-Exact): Multi-Head Attention (W_O^T + b_O) + Sinusoidal PE.
 
-Design principles:
-  - Open editorial white canvas, 100% real LaTeX math, zero raw ASCII underscores.
-  - Left: real matplotlib dual imshow heatmaps (Head 1 Local vs Head 2 Polarity)
-    on ["Not", "a", "bad", "book"] + clean 4d^2 parameter invariance callout.
-  - Right: permutation equivariance flaw + real matplotlib sinusoidal PE plot
-    with actual frequency curves, axis labels, and our 4 token positions marked.
+Matches Lab 6 Cell 16 & Cell 28 verbatim:
+  - MHA(X) = Concat(head_1, ..., head_h) W_O^T + b_O in R^{B x T x d}
+  - Total MHA params = 4d^2 weights (+ 4d biases)
+  - X_in = Dropout(Embed(src) * sqrt(d) + PE)
+  - Head 2 dynamically pulls W_CAUSAL from example_data.py
 """
 
 from __future__ import annotations
@@ -61,7 +60,7 @@ def _plot_head_heatmap(fig, rect, mat, cmap, title, title_col, footer_txt):
         sp.set_visible(False)
 
     ax_h.set_title(title, fontsize=9.2, fontweight="bold", color=title_col, pad=18)
-    ax_h.set_xlabel(footer_txt, fontsize=8.0, fontweight="bold", color=title_col, labelpad=6)
+    ax_h.set_xlabel(footer_txt, fontsize=7.9, fontweight="bold", color=title_col, labelpad=6)
 
     for i in range(4):
         for j in range(4):
@@ -81,54 +80,57 @@ def _draw_layer(stage: int) -> None:
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    # Subtle vertical divider
     ax.plot([52.0, 52.0], [12.5, 96.5], color=S.GREY_P, lw=1.1)
 
     # ------------------------------------------------------------------
-    # STAGE 1: Multi-Head Split Architecture & 4d^2 Cost Invariance
+    # STAGE 1: Multi-Head Split Architecture & Exact W_O^T + b_O
     # ------------------------------------------------------------------
     ax.text(1.8, 95.2, r"MULTI-HEAD ATTENTION ($h=2,\; d_{\mathrm{head}} = d/h$)",
-            ha="left", va="center", fontsize=8.8, fontweight="bold",
+            ha="left", va="center", fontsize=8.6, fontweight="bold",
             color=S.BLUE_D, fontfamily=S.HEAD)
 
-    # Clean top equation bar
-    _rbox(ax, 1.8, 83.2, 48.2, 8.8, S.WASH, S.BLUE_L, lw=1.0, rad=1.1)
-    ax.text(25.9, 87.6,
-            r"$\mathrm{MHA}(X) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\,W_O$",
-            ha="center", va="center", fontsize=10.5, color=S.INK)
+    # Exact Lab 6 equation with W_O^T + b_O and shapes
+    _rbox(ax, 1.8, 81.8, 48.2, 10.2, S.WASH, S.BLUE_L, lw=1.0, rad=1.1)
+    ax.text(25.9, 88.2,
+            r"$\mathrm{MHA}(X) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\,W_O^\top + b_O$",
+            ha="center", va="center", fontsize=9.8, color=S.INK)
+    ax.text(25.9, 83.6,
+            r"Split $(B,T,d) \to (B,h,T,d_h) \to \mathrm{Merge}\; (B,T,d),\; W_O \in \mathbb{R}^{d \times d}$",
+            ha="center", va="center", fontsize=7.8, color=S.GREY)
 
     if stage == 1:
-        _rbox(ax, 3.0, 34.0, 21.5, 40.0, "#F0F6FC", S.BLUE, lw=1.2, rad=1.3)
-        ax.text(13.75, 67.5, "Head 1: Local Syntax", ha="center", va="center",
+        _rbox(ax, 3.0, 31.0, 21.5, 42.0, "#F0F6FC", S.BLUE, lw=1.2, rad=1.3)
+        ax.text(13.75, 66.0, "Head 1: Local Syntax", ha="center", va="center",
                 fontsize=9.5, fontweight="bold", color=S.BLUE_D, fontfamily=S.HEAD)
-        ax.text(13.75, 51.0, r"Slice $(B,\, 4,\, d/2)$" + "\n\nTracks adjacent\nword pairs",
+        ax.text(13.75, 49.0, r"Slice $(B,\, 4,\, d/2)$" + "\n\nTracks adjacent\nword pairs",
                 ha="center", va="center", fontsize=9.0, color=S.GREY)
 
-        _rbox(ax, 27.5, 34.0, 21.5, 40.0, "#F6F3FB", S.VIOLET, lw=1.2, rad=1.3)
-        ax.text(38.25, 67.5, "Head 2: Polarity Link", ha="center", va="center",
+        _rbox(ax, 27.5, 31.0, 21.5, 42.0, "#F6F3FB", S.VIOLET, lw=1.2, rad=1.3)
+        ax.text(38.25, 66.0, "Head 2: Polarity Link", ha="center", va="center",
                 fontsize=9.5, fontweight="bold", color=S.VIOLET, fontfamily=S.HEAD)
-        ax.text(38.25, 51.0, r"Slice $(B,\, 4,\, d/2)$" + "\n\nLinks negation\n& sentiment",
+        ax.text(38.25, 49.0, r"Slice $(B,\, 4,\, d/2)$" + "\n\nLinks negation\n& sentiment",
                 ha="center", va="center", fontsize=9.0, color=S.GREY)
 
-    # 4d^2 free cost highlight bar
-    _rbox(ax, 1.8, 13.0, 48.2, 11.2, "#FEF8EC", S.AMBER, lw=1.2, rad=1.1)
-    ax.text(25.9, 18.6,
-            r"Total params $= 4d^2$ (exact same cost as 1 full head; $1.05\mathrm{M}$ at $d=512$)",
+    # 4d^2 (+4d biases) cost highlight bar
+    _rbox(ax, 1.8, 12.6, 48.2, 10.6, "#FEF8EC", S.AMBER, lw=1.2, rad=1.1)
+    ax.text(25.9, 17.9,
+            r"Params: $4d^2$ weights ($+4d$ biases) = same cost as 1 head",
             ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.INK)
 
     # ------------------------------------------------------------------
     # STAGE 2: Real Dual Heatmaps for Head 1 & Head 2 on "Not a bad book"
     # ------------------------------------------------------------------
     if stage >= 2:
+        w_not = W_CAUSAL[2, 0]
         _plot_head_heatmap(
-            fig, [0.068, 0.305, 0.188, 0.340], W_HEAD1_LOCAL, CMAP_BLUE,
+            fig, [0.068, 0.300, 0.188, 0.335], W_HEAD1_LOCAL, CMAP_BLUE,
             "Head 1: Local Syntax", S.BLUE_D,
             rf"Lab 6 L1H1: {HEAD_STATS_PREV:.2f} prev token",
         )
         _plot_head_heatmap(
-            fig, [0.308, 0.305, 0.188, 0.340], W_CAUSAL, CMAP_VIOLET,
+            fig, [0.308, 0.300, 0.188, 0.335], W_CAUSAL, CMAP_VIOLET,
             "Head 2: Polarity Link", S.VIOLET,
-            rf'"bad" $\to$ "Not": 0.71 | <sos> {HEAD_STATS_SOS:.2f}',
+            rf'"bad" $\to$ "Not": {w_not:.2f} | <sos> {HEAD_STATS_SOS:.2f}',
         )
 
     # ------------------------------------------------------------------
@@ -136,24 +138,21 @@ def _draw_layer(stage: int) -> None:
     # ------------------------------------------------------------------
     if stage >= 3:
         ax.text(54.2, 95.2, "FLAW: ATTENTION IS ORDER-BLIND", ha="left", va="center",
-                fontsize=8.8, fontweight="bold", color=S.CORAL, fontfamily=S.HEAD)
+                fontsize=8.6, fontweight="bold", color=S.CORAL, fontfamily=S.HEAD)
 
-        # Equivariance callout
-        _rbox(ax, 54.2, 76.8, 44.2, 14.6, "#FDF2F3", S.CORAL, lw=1.1, rad=1.2)
+        _rbox(ax, 54.2, 77.2, 44.2, 14.2, "#FDF2F3", S.CORAL, lw=1.1, rad=1.2)
         ax.text(76.3, 87.2, '["Not", "a", "bad", "book"]   vs   ["Book", "bad", "a", "not"]',
-                ha="center", va="center", fontsize=8.6, fontweight="bold", color=S.INK)
-        ax.text(76.3, 80.6,
+                ha="center", va="center", fontsize=8.5, fontweight="bold", color=S.INK)
+        ax.text(76.3, 80.8,
                 r"Without PE: $\mathrm{MHA}(\pi(X)) = \pi(\mathrm{MHA}(X))$   (Lab 6: True)",
-                ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.CORAL)
+                ha="center", va="center", fontsize=8.7, fontweight="bold", color=S.CORAL)
 
-        # Sinusoidal PE equation
-        ax.text(54.2, 71.2, "FIX: ADD SINUSOIDAL POSITIONAL ENCODING", ha="left", va="center",
-                fontsize=8.5, fontweight="bold", color=S.TEAL, fontfamily=S.HEAD)
-        ax.text(76.3, 63.8,
-                r"$PE_{(p,\,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \quad PE_{(p,\,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right)$",
-                ha="center", va="center", fontsize=9.2, color=S.INK)
+        ax.text(54.2, 71.5, r"FIX: $X_{\mathrm{in}} = \mathrm{Embed}(\mathrm{src})\sqrt{d} + \mathrm{PE} \in \mathbb{R}^{B \times T \times d}$",
+                ha="left", va="center", fontsize=8.4, fontweight="bold", color=S.TEAL)
+        ax.text(76.3, 64.0,
+                r"$\mathrm{PE}_{(p,\,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \quad \mathrm{PE}_{(p,\,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right)$",
+                ha="center", va="center", fontsize=9.0, color=S.INK)
 
-        # Real matplotlib sinusoidal subplot for positions p = 0, 1, 2, 3
         ax_pe = fig.add_axes([0.585, 0.21, 0.390, 0.355])
         p_cont = np.linspace(-0.15, 3.25, 200)
         ax_pe.plot(p_cont, np.sin(p_cont * 1.8), color=S.BLUE, lw=2.0, label=r"high freq ($i=0$)")

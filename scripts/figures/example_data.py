@@ -1,10 +1,15 @@
 """Single source of truth for the running example and Lab 6 verified numbers.
 
 Every slide in the 5-key-slide narrative reuses the exact same 4-token book
-review snippet: ``["Not", "a", "bad", "book"]`` (T = 4). All Q, K, V matrices,
-dot-product scores, softmax weights, and contextual outputs are computed
-directly from numpy here so slides 2 through 6 are 100% mathematically exact
-and internally consistent.
+review snippet: ``["Not", "a", "bad", "book"]`` (T = 4).
+
+All Q, K, V matrices are computed directly from an explicit input embedding
+matrix X in R^{4 x 2} using the exact Lab 6 PyTorch formula:
+    [Q | K | V] = X W_QKV^T + b_QKV   (W_QKV in R^{6 x 2}, b_QKV in R^6)
+    Q, K, V = split([Q | K | V], 3, axis=-1)   # each (4, 2)
+    S = Q K^T / sqrt(d_k)                      # (4, 4)
+    A = softmax(Mask(S))                       # (4, 4)
+    Z = A V                                    # (4, 2)
 
 All benchmark measurements come verbatim from
 ``labs/lab6_transformers/Lab_Transformers_Sentiment_Review.ipynb``.
@@ -15,32 +20,44 @@ from __future__ import annotations
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# Running Example: 4-token book review ("Not a bad book")
+# Running Example: 4-token book review ("Not a bad book", T = 4, d = d_k = 2)
 # ---------------------------------------------------------------------------
 TOKENS = ["Not", "a", "bad", "book"]
 T = len(TOKENS)
+D_MODEL = 2
 D_K = 2
 
-# Head 2 (Polarity / Negation head, d_k = 2):
-#   dim 0 = negation cue, dim 1 = sentiment / content cue
-Q_POL = np.array([
-    [1.0, 0.0],   # Not
-    [0.0, 0.5],   # a
-    [2.0, 0.5],   # bad  (queries for negation!)
-    [0.5, 2.0],   # book (queries for sentiment!)
+# Explicit input embeddings X in R^{4 x 2}:
+#   dim 0 = negation/syntax axis, dim 1 = sentiment/content axis
+X_EMB = np.array([
+    [ 1.0,  0.0],  # "Not"  (negation cue)
+    [ 0.0,  0.2],  # "a"    (neutral filler)
+    [ 0.2, -1.0],  # "bad"  (negative sentiment)
+    [ 0.0,  0.5],  # "book" (noun)
 ])
-K_POL = np.array([
-    [1.5, 0.0],   # Not  (strong negation key)
-    [0.0, 0.2],   # a    (filler key)
-    [0.2, 1.5],   # bad  (sentiment key)
-    [0.0, 0.5],   # book (noun key)
+
+# PyTorch nn.Linear layout: weight is (out_features, in_features)
+W_Q = np.array([
+    [ 1.0, -2.0],
+    [ 0.0,  1.0],
 ])
-V_POL = np.array([
-    [-1.0,  1.0],  # Not  (positive polarity flip)
-    [ 0.0,  0.0],  # a    (neutral)
-    [-1.0, -1.0],  # bad  (raw negative sentiment = -1.0)
-    [ 0.0,  0.5],  # book (neutral object)
+W_K = np.array([
+    [ 1.5,  0.0],
+    [ 0.0, -1.5],
 ])
+W_V = np.array([
+    [-1.0,  0.0],
+    [ 1.0,  1.0],
+])
+B_Q = np.zeros(D_K)
+B_K = np.zeros(D_K)
+B_V = np.zeros(D_K)
+
+# Fused Lab 6 projection (Cell 16): in_proj_weight (3*d, d), in_proj_bias (3*d,)
+W_QKV = np.vstack([W_Q, W_K, W_V])        # (6, 2)
+B_QKV = np.concatenate([B_Q, B_K, B_V])   # (6,)
+QKV_FUSED = X_EMB @ W_QKV.T + B_QKV       # (4, 6)
+Q_POL, K_POL, V_POL = np.split(QKV_FUSED, 3, axis=-1)  # each (4, 2)
 
 
 def softmax(x: np.ndarray) -> np.ndarray:
@@ -48,13 +65,13 @@ def softmax(x: np.ndarray) -> np.ndarray:
     return e / e.sum(axis=-1, keepdims=True)
 
 
-RAW_SCORES = (Q_POL @ K_POL.T) / np.sqrt(D_K)
-MASK_CAUSAL = np.tril(np.ones((T, T), dtype=bool))
+RAW_SCORES = (Q_POL @ K_POL.T) / np.sqrt(D_K)       # (4, 4)
+MASK_CAUSAL = np.tril(np.ones((T, T), dtype=bool))  # (4, 4)
 MASKED_SCORES = np.where(MASK_CAUSAL, RAW_SCORES, -1e9)
 
-W_UNMASKED = softmax(RAW_SCORES)
-W_CAUSAL = softmax(MASKED_SCORES)
-OUT_CAUSAL = W_CAUSAL @ V_POL
+W_UNMASKED = softmax(RAW_SCORES)     # (4, 4)
+W_CAUSAL = softmax(MASKED_SCORES)    # (4, 4)
+OUT_CAUSAL = W_CAUSAL @ V_POL        # (4, 2)
 
 # Head 1 (Local / Previous-token head, causal) on the exact same 4 tokens
 W_HEAD1_LOCAL = np.array([

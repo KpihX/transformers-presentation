@@ -55,7 +55,7 @@ def _draw_layer(stage: int) -> None:
         (18.5, 6.8, S.WASH, S.GREY_L, r"$\mathbf{X}_{\mathrm{in}} \in \mathbb{R}^{B \times 4 \times d}$", S.INK),
         (30.5, 10.2, "#EDF4FC", S.BLUE, "Causal MHA\n" + r"$\mathrm{(mixes\;tokens)}$", S.BLUE_D),
         (45.8, 7.2, "#FEF8EC", S.AMBER, "Add & LayerNorm", S.INK),
-        (58.0, 10.2, "#F6F3FB", S.VIOLET, "Position-wise FFN\n" + r"$(d \to d_{\mathrm{ff}} \to d)$", S.VIOLET),
+        (58.0, 10.2, "#F6F3FB", S.VIOLET, "Position-wise FFN\n" + r"$(d \to d_{\mathrm{ff}} \to d,\; \mathrm{ReLU})$", S.VIOLET),
         (73.2, 7.2, "#FEF8EC", S.AMBER, "Add & LayerNorm", S.INK),
         (84.8, 6.2, "#EDF8F6", S.TEAL, r"$\mathbf{Y}_{\mathrm{out}} \in \mathbb{R}^{B \times 4 \times d}$", S.TEAL),
     ]
@@ -116,12 +116,12 @@ def _draw_layer(stage: int) -> None:
 
         # Pretraining metrics card
         _rbox(ax, 33.5, 13.0, 28.0, 19.5, "#EDF8F6", S.TEAL, lw=1.1, rad=1.1)
-        ax.text(47.5, 28.6, r"BPE Vocab $V = 50{,}001$", ha="center", va="center",
-                fontsize=8.8, fontweight="bold", color=S.TEAL)
-        ax.text(47.5, 22.4, r"Random init: $\ln(50001) \approx 10.82$",
-                ha="center", va="center", fontsize=8.4, color=S.INK)
+        ax.text(47.5, 28.6, r"BPE $V=50{,}001,\; d_{\mathrm{ff}}=d=200$", ha="center", va="center",
+                fontsize=8.4, fontweight="bold", color=S.TEAL)
+        ax.text(47.5, 22.4, r"Logits $\in \mathbb{R}^{B \times T \times V}$; init $\approx 10.82$",
+                ha="center", va="center", fontsize=8.1, color=S.INK)
         ax.text(47.5, 16.5, r"150 steps (3 s): loss $\to \mathbf{7.32}$",
-                ha="center", va="center", fontsize=8.6, fontweight="bold", color=S.BLUE_D)
+                ha="center", va="center", fontsize=8.5, fontweight="bold", color=S.BLUE_D)
 
     # ------------------------------------------------------------------
     # STAGE 3: Real Matplotlib KV Cache Benchmark Plot (Lab 6 Cell 68)
@@ -140,8 +140,8 @@ def _draw_layer(stage: int) -> None:
         _rbox(ax, 65.5, 65.5, 32.8, 11.5, "#EDF8F6", S.TEAL, lw=1.0, rad=1.0)
         ax.text(81.9, 73.3, r"KV Cache: $\mathcal{O}(n)$ (exact same text)",
                 ha="center", va="center", fontsize=8.6, fontweight="bold", color=S.TEAL)
-        ax.text(81.9, 68.3, r"Stores past $K, V$; computes only $\mathbf{q}_{\mathrm{new}}$",
-                ha="center", va="center", fontsize=8.0, color=S.INK)
+        ax.text(81.9, 68.3, r"Cache $K,V \in \mathbb{R}^{1\times h\times t\times d_h}$; only $\mathbf{q}_{\mathrm{new}}$",
+                ha="center", va="center", fontsize=7.8, color=S.INK)
 
         # Real matplotlib line chart of Lab 6 CPU timings
         ax_kv = fig.add_axes([0.705, 0.215, 0.270, 0.395])

@@ -1,12 +1,7 @@
-"""Slide 2 (Publication Grade): Direct Access & Exact Q, K, V on "Not a bad book".
+"""Slide 2 (Lab-6-Exact): Direct Access, Fused QKV Projections & Exact Shapes.
 
-Design principles:
-  - Open editorial white canvas (no heavy nested outer frames).
-  - 100% real LaTeX mathtext (zero raw ASCII underscores or arrows).
-  - Left: token flow on ["Not", "a", "bad", "book"] (RNN fade vs direct O(1) arc)
-    + clean Q / K / V projection triad.
-  - Right: real matplotlib horizontal bar chart of exact attention weights on "bad"
-    + crisp LaTeX formula and polarity-flip derivation (-1.0 -> +0.52).
+All numbers are dynamically pulled from ``example_data.py``, computed via:
+    [Q | K | V] = X W_QKV^T + b_QKV   (exact Lab 6 Cell 16 formula)
 """
 
 from __future__ import annotations
@@ -19,7 +14,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import style as S  # noqa: E402
-from example_data import K_POL, Q_POL, TOKENS, V_POL, W_CAUSAL  # noqa: E402
+from example_data import K_POL, OUT_CAUSAL, Q_POL, TOKENS, V_POL, W_CAUSAL  # noqa: E402
 
 FIGURE_KEYS = ("s02_1", "s02_2", "s02_3", "s02_4")
 CANVAS = (9.16, 4.02)
@@ -45,14 +40,14 @@ def _draw_layer(stage: int) -> None:
     # ------------------------------------------------------------------
     # STAGE 1: Hero Running Example — RNN Fade vs Direct O(1) Access
     # ------------------------------------------------------------------
-    ax.text(1.5, 95.5, "RUNNING EXAMPLE", ha="left", va="center",
-            fontsize=8.5, fontweight="bold", color=S.BLUE, fontfamily=S.HEAD)
-    ax.text(19.5, 95.5, r"4-token book review ($T=4,\; d_k=2$)", ha="left", va="center",
-            fontsize=9.2, color=S.GREY)
+    ax.text(1.5, 96.0, "RUNNING EXAMPLE", ha="left", va="center",
+            fontsize=8.4, fontweight="bold", color=S.BLUE, fontfamily=S.HEAD)
+    ax.text(19.2, 96.0, r"$X \in \mathbb{R}^{T \times d}$  ($T=4,\; d=d_k=2$)",
+            ha="left", va="center", fontsize=9.0, color=S.GREY)
 
     xs = [1.8, 13.8, 25.8, 37.8]
-    bw, bh = 9.6, 13.5
-    ty = 66.5
+    bw, bh = 9.6, 12.8
+    ty = 68.5
 
     for i, tok in enumerate(TOKENS):
         if tok == "Not":
@@ -61,119 +56,130 @@ def _draw_layer(stage: int) -> None:
             fc, ec, lw, sub, scol = "#FDECEE", S.CORAL, 1.8, "negative", S.CORAL
         else:
             fc, ec, lw, sub, scol = S.WASH, S.GREY_L, 1.0, f"pos {i}", S.GREY
-        _rbox(ax, xs[i], ty, bw, bh, fc, ec, lw=lw, rad=1.5)
-        ax.text(xs[i] + bw / 2, ty + 8.6, f'"{tok}"', ha="center", va="center",
-                fontsize=11.5, fontweight="bold", color=S.INK, fontfamily=S.HEAD)
-        ax.text(xs[i] + bw / 2, ty + 3.2, sub, ha="center", va="center",
-                fontsize=8.2, fontweight="bold" if tok in ("Not", "bad") else "normal", color=scol)
+        _rbox(ax, xs[i], ty, bw, bh, fc, ec, lw=lw, rad=1.4)
+        ax.text(xs[i] + bw / 2, ty + 8.2, f'"{tok}"', ha="center", va="center",
+                fontsize=11.0, fontweight="bold", color=S.INK, fontfamily=S.HEAD)
+        ax.text(xs[i] + bw / 2, ty + 3.0, sub, ha="center", va="center",
+                fontsize=8.0, fontweight="bold" if tok in ("Not", "bad") else "normal", color=scol)
 
-    # Fading sequential RNN hops
     for i in range(3):
         ax.add_patch(FancyArrowPatch(
             (xs[i] + bw + 0.35, ty + bh / 2), (xs[i + 1] - 0.35, ty + bh / 2),
             arrowstyle="-|>", mutation_scale=11, lw=1.7, color=S.CORAL,
             alpha=[0.90, 0.50, 0.22][i],
         ))
-    ax.text(24.6, 59.5, r"RNN chain: sequential hops $\Rightarrow$ gradient fades",
-            ha="center", va="center", fontsize=9.2, fontweight="bold", color=S.CORAL)
+    ax.text(24.6, 62.2, r"RNN chain: sequential hops $\Rightarrow$ gradient fades",
+            ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.CORAL)
 
-    # Direct O(1) arc above tokens
     ax.add_patch(FancyArrowPatch(
-        (xs[0] + bw / 2, ty + bh + 1.0), (xs[2] + bw / 2, ty + bh + 1.0),
-        connectionstyle="arc3,rad=-0.19",
-        arrowstyle="-|>", mutation_scale=14, lw=2.5, color=S.BLUE,
+        (xs[0] + bw / 2, ty + bh + 0.9), (xs[2] + bw / 2, ty + bh + 0.9),
+        connectionstyle="arc3,rad=-0.18",
+        arrowstyle="-|>", mutation_scale=13, lw=2.4, color=S.BLUE,
     ))
-    ax.text(18.6, 89.8, r'Direct $\mathcal{O}(1)$ path: "bad" attends straight to "Not"',
-            ha="center", va="center", fontsize=9.4, fontweight="bold", color=S.BLUE_D)
+    ax.text(18.6, 90.2, r'Direct $\mathcal{O}(1)$ path: "bad" attends straight to "Not"',
+            ha="center", va="center", fontsize=9.1, fontweight="bold", color=S.BLUE_D)
 
-    # Subtle vertical divider
-    ax.plot([49.8, 49.8], [14.0, 96.0], color=S.GREY_P, lw=1.1)
+    ax.plot([49.8, 49.8], [11.5, 96.5], color=S.GREY_P, lw=1.1)
 
     # ------------------------------------------------------------------
-    # STAGE 2: Learned Q, K, V Projections (Clean Horizontal Strips, Real LaTeX)
+    # STAGE 2: Exact Lab 6 Projections (Transpose + Bias + Fused W_QKV + Shapes)
     # ------------------------------------------------------------------
     if stage >= 2:
-        ax.text(1.5, 51.5, "THREE LEARNED PROJECTIONS", ha="left", va="center",
-                fontsize=8.5, fontweight="bold", color=S.INK, fontfamily=S.HEAD)
+        ax.text(1.5, 55.8, r"LEARNED PROJECTIONS ($W_Q, W_K, W_V \in \mathbb{R}^{d \times d}$)",
+                ha="left", va="center", fontsize=8.2, fontweight="bold",
+                color=S.INK, fontfamily=S.HEAD)
 
         strips = [
-            (r"$Q = X W_Q$", "Query (what I seek)",
+            (r"$Q = X W_Q^\top + b_Q \in \mathbb{R}^{T \times d_k}$", "Query",
              rf"$\mathbf{{q}}_{{\mathrm{{bad}}}} = [{Q_POL[2,0]:.1f},\; {Q_POL[2,1]:.1f}]$",
-             S.CORAL, "#FDF3F4", 37.5),
-            (r"$K = X W_K$", "Key (what I match)",
+             S.CORAL, "#FDF3F4", 43.2),
+            (r"$K = X W_K^\top + b_K \in \mathbb{R}^{T \times d_k}$", "Key",
              rf"$\mathbf{{k}}_{{\mathrm{{Not}}}} = [{K_POL[0,0]:.1f},\; {K_POL[0,1]:.1f}]$",
-             S.BLUE, "#F0F6FC", 24.5),
-            (r"$V = X W_V$", "Value (meaning passed)",
-             rf"$\mathbf{{v}}_{{\mathrm{{Not}}}} = [-1, +1],\;\; \mathbf{{v}}_{{\mathrm{{bad}}}} = [-1, -1]$",
-             S.AMBER, "#FEF8EC", 11.5),
+             S.BLUE, "#F0F6FC", 32.0),
+            (r"$V = X W_V^\top + b_V \in \mathbb{R}^{T \times d_v}$", "Value",
+             rf"$\mathbf{{v}}_{{\mathrm{{Not}}}} = [{V_POL[0,0]:.1f}, +{V_POL[0,1]:.1f}],\; \mathbf{{v}}_{{\mathrm{{bad}}}} = [{V_POL[2,0]:.1f}, {V_POL[2,1]:.1f}]$",
+             S.AMBER, "#FEF8EC", 20.8),
         ]
         for eq, role, vec, col, bg, sy in strips:
-            # Left accent bar + soft tint (editorial style, not heavy outline)
-            _rbox(ax, 1.8, sy, 45.8, 10.6, bg, S.GREY_P, lw=0.8, rad=1.0)
-            _rbox(ax, 1.8, sy, 1.1, 10.6, col, col, lw=0.0, rad=0.4, zorder=3)
-            ax.text(4.4, sy + 7.2, eq, ha="left", va="center", fontsize=10.8, color=col)
-            ax.text(18.5, sy + 7.2, role, ha="left", va="center", fontsize=9.0,
+            _rbox(ax, 1.8, sy, 45.8, 9.4, bg, S.GREY_P, lw=0.8, rad=0.9)
+            _rbox(ax, 1.8, sy, 1.1, 9.4, col, col, lw=0.0, rad=0.4, zorder=3)
+            ax.text(4.2, sy + 6.4, eq, ha="left", va="center", fontsize=9.2, color=col)
+            ax.text(46.2, sy + 6.4, role, ha="right", va="center", fontsize=8.2,
                     fontweight="bold", color=S.INK)
-            ax.text(4.4, sy + 2.7, vec, ha="left", va="center", fontsize=9.2, color=S.GREY)
+            ax.text(4.2, sy + 2.3, vec, ha="left", va="center", fontsize=8.3, color=S.GREY)
+
+        # Compact Lab 6 Fused Implementation Box (exact Cell 16)
+        _rbox(ax, 1.8, 11.2, 45.8, 7.6, S.WASH, S.BLUE_L, lw=1.0, rad=0.9)
+        ax.text(24.7, 15.0,
+                r"Lab 6 fused: $[Q \mid K \mid V] = X W_{QKV}^\top + b_{QKV} \in \mathbb{R}^{T \times 3d}$",
+                ha="center", va="center", fontsize=8.5, fontweight="bold", color=S.BLUE_D)
 
     # ------------------------------------------------------------------
     # STAGE 3: Real Matplotlib Bar Chart + Exact Polarity Flip Derivation
     # ------------------------------------------------------------------
     if stage >= 3:
-        ax.text(52.2, 95.5, 'EXACT ATTENTION ON TOKEN "bad"', ha="left", va="center",
-                fontsize=8.5, fontweight="bold", color=S.BLUE_D, fontfamily=S.HEAD)
+        ax.text(52.2, 96.0, 'EXACT ATTENTION ON TOKEN "bad"', ha="left", va="center",
+                fontsize=8.4, fontweight="bold", color=S.BLUE_D, fontfamily=S.HEAD)
 
-        # Crisp LaTeX formula card
-        _rbox(ax, 52.2, 81.2, 46.2, 10.8, S.WASH, S.BLUE_L, lw=1.0, rad=1.2)
-        ax.text(75.3, 86.6,
-                r"$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\dfrac{QK^\top}{\sqrt{d_k}}\right) V$",
-                ha="center", va="center", fontsize=11.5, color=S.INK)
+        # Crisp LaTeX formula card WITH explicit shapes
+        _rbox(ax, 52.2, 79.4, 46.2, 13.6, S.WASH, S.BLUE_L, lw=1.0, rad=1.2)
+        ax.text(75.3, 88.2,
+                r"$Z = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V$",
+                ha="center", va="center", fontsize=11.0, color=S.INK)
+        ax.text(75.3, 81.2,
+                r"$A \in \mathbb{R}^{T \times T},\;\; V \in \mathbb{R}^{T \times d_v} \;\Longrightarrow\; Z = A V \in \mathbb{R}^{T \times d_v}$",
+                ha="center", va="center", fontsize=8.2, color=S.GREY)
 
         # Real matplotlib axes for attention weights of "bad"
-        ax_bar = fig.add_axes([0.585, 0.405, 0.345, 0.320])
-        w_bad = W_CAUSAL[2]  # [0.71, 0.09, 0.19, 0.00]
+        ax_bar = fig.add_axes([0.585, 0.395, 0.345, 0.312])
+        w_bad = W_CAUSAL[2]
         y_pos = np.arange(4)[::-1]
         colors = [S.BLUE, S.GREY_L, S.CORAL, S.GREY_P]
         bars = ax_bar.barh(y_pos, w_bad, height=0.58, color=colors, edgecolor="none", zorder=3)
         ax_bar.set_yticks(y_pos)
-        ax_bar.set_yticklabels([f'"{t}"' for t in TOKENS], fontsize=9.8, fontweight="bold", color=S.INK)
-        ax_bar.set_xlim(0, 1.0)
-        ax_bar.set_xticks([0.0, 0.25, 0.5, 0.75])
-        ax_bar.set_xticklabels(["0", "0.25", "0.50", "0.75"], fontsize=8.5, color=S.GREY)
+        ax_bar.set_yticklabels([f'"{t}"' for t in TOKENS], fontsize=9.6, fontweight="bold", color=S.INK)
+        ax_bar.set_xlim(0, 1.05)
+        ax_bar.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+        ax_bar.set_xticklabels(["0", "0.25", "0.50", "0.75", "1.0"], fontsize=8.2, color=S.GREY)
         ax_bar.grid(axis="x", color=S.GREY_P, lw=0.8, zorder=0)
         ax_bar.spines["top"].set_visible(False)
         ax_bar.spines["right"].set_visible(False)
         ax_bar.spines["left"].set_color(S.GREY_L)
         ax_bar.spines["bottom"].set_color(S.GREY_L)
-        ax_bar.set_title(r"Attention weights $\alpha_{\mathrm{bad}, j}$ (causal)",
-                         fontsize=9.5, fontweight="bold", color=S.INK, pad=6, loc="left")
+        ax_bar.set_title(r"Attention weights $A_{\mathrm{bad}, j}$ (causal)",
+                         fontsize=9.2, fontweight="bold", color=S.INK, pad=5, loc="left")
 
         for bar, val, idx in zip(bars, w_bad, range(4)):
             lbl = f"{val:.2f}" if idx < 3 else "0.00 (masked)"
             ax_bar.text(val + 0.025, bar.get_y() + bar.get_height() / 2, lbl,
-                        va="center", ha="left", fontsize=9.0,
+                        va="center", ha="left", fontsize=8.8,
                         fontweight="bold" if idx == 0 else "normal",
                         color=S.BLUE_D if idx == 0 else S.GREY)
 
-        # Polarity flip result card (clean teal accent bar)
-        _rbox(ax, 52.2, 11.5, 46.2, 23.5, "#EDF8F6", S.TEAL, lw=1.2, rad=1.4)
-        ax.text(75.3, 30.8, r"$\mathbf{z}_{\mathrm{bad}} = \sum_{j} \alpha_{\mathrm{bad}, j}\,\mathbf{v}_j$",
-                ha="center", va="center", fontsize=11.0, color=S.TEAL)
-        ax.text(75.3, 23.0,
-                r"$0.71\,(+1.0) + 0.09\,(0.0) + 0.19\,(-1.0) = \mathbf{+0.52}$",
-                ha="center", va="center", fontsize=10.0, color=S.INK)
-        ax.text(75.3, 15.6,
-                r'Polarity of "bad" flips:  $-1.0\;\mathrm{(NEG)} \;\longrightarrow\; +0.52\;\mathrm{(POS)}$',
-                ha="center", va="center", fontsize=9.6, fontweight="bold", color=S.TEAL)
+        # Polarity flip result card (100% dynamically formatted from example_data!)
+        w0, w1, w2 = W_CAUSAL[2, 0], W_CAUSAL[2, 1], W_CAUSAL[2, 2]
+        v0, v1, v2 = V_POL[0, 1], V_POL[1, 1], V_POL[2, 1]
+        z_pol = OUT_CAUSAL[2, 1]
+
+        _rbox(ax, 52.2, 11.2, 46.2, 23.2, "#EDF8F6", S.TEAL, lw=1.2, rad=1.4)
+        ax.text(75.3, 30.2,
+                r"$\mathbf{z}_{\mathrm{bad}} = \sum_{j} A_{\mathrm{bad}, j}\,\mathbf{v}_j \in \mathbb{R}^{d_v}$",
+                ha="center", va="center", fontsize=10.6, color=S.TEAL)
+        ax.text(75.3, 22.6,
+                rf"${w0:.2f}({v0:+.1f}) + {w1:.2f}({v1:+.1f}) + {w2:.2f}({v2:+.1f}) = \mathbf{{{z_pol:+.2f}}}$",
+                ha="center", va="center", fontsize=9.8, color=S.INK)
+        ax.text(75.3, 15.2,
+                rf'Polarity of "bad" flips:  ${v2:+.2f}\;\mathrm{{(NEG)}} \;\longrightarrow\; {z_pol:+.2f}\;\mathrm{{(POS)}}$',
+                ha="center", va="center", fontsize=9.4, fontweight="bold", color=S.TEAL)
 
     # ------------------------------------------------------------------
     # STAGE 4: Crisp Bottom Narrative Cliffhanger
     # ------------------------------------------------------------------
     if stage >= 4:
-        _rbox(ax, 1.8, 0.8, 96.6, 8.2, "#FDF2F3", S.CORAL, lw=1.2, rad=1.0)
-        ax.text(50.1, 4.9,
+        _rbox(ax, 1.8, 0.8, 96.6, 8.0, "#FDF2F3", S.CORAL, lw=1.2, rad=1.0)
+        ax.text(50.1, 4.8,
                 r'Two traps remain:  (1) "bad" peeks at future "book"   |   (2) Dot products explode as $d_k$ grows',
-                ha="center", va="center", fontsize=9.5, fontweight="bold", color=S.CORAL)
+                ha="center", va="center", fontsize=9.4, fontweight="bold", color=S.CORAL)
 
     S.save_fig(fig, f"s02_{stage}")
 

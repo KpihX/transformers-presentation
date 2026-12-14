@@ -1,11 +1,7 @@
-"""Slide 3 (Publication Grade): Causal Mask + 1/sqrt(d_k) Scaling on "Not a bad book".
+"""Slide 3 (Lab-6-Exact): Causal Mask + 1/sqrt(d_k) Scaling on "Not a bad book".
 
-Design principles:
-  - Left: real matplotlib imshow heatmap of the 4x4 attention matrix on
-    ["Not", "a", "bad", "book"], transitioning from leaked future (Stage 1)
-    to masked upper triangle -inf -> 0 (Stage 2).
-  - Right: real matplotlib grouped bar chart of Lab 6 measured score std across
-    d_k = 4, 64, 512 (raw vs scaled) + crisp LaTeX variance proof & max-weight callout.
+All matrix values are pulled dynamically from ``example_data.py`` (derived from
+X W_QKV^T + b_QKV) and Lab 6 Cell 11 measurements.
 """
 
 from __future__ import annotations
@@ -53,19 +49,18 @@ def _draw_layer(stage: int) -> None:
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    # Subtle vertical divider
     ax.plot([47.5, 47.5], [12.5, 96.5], color=S.GREY_P, lw=1.1)
 
     # ------------------------------------------------------------------
-    # LEFT HALF (Stages 1 & 2): Real Heatmap of 4x4 Matrix on "Not a bad book"
+    # LEFT HALF (Stages 1 & 2): Real 4x4 Heatmap A in R^{4 x 4}
     # ------------------------------------------------------------------
     if stage == 1:
-        ax.text(2.0, 95.2, "TRAP 1: FUTURE LEAK IN PARALLEL TRAINING",
+        ax.text(2.0, 95.2, r"TRAP 1: FUTURE LEAK IN $A \in \mathbb{R}^{T \times T}$",
                 ha="left", va="center", fontsize=8.8, fontweight="bold",
                 color=S.CORAL, fontfamily=S.HEAD)
         mat = W_UNMASKED
     else:
-        ax.text(2.0, 95.2, r"FIX 1: CAUSAL MASK ($j \leq i$, lower-triangular)",
+        ax.text(2.0, 95.2, r"FIX 1: CAUSAL MASK ($j \leq i$, $M \in \{0,1\}^{T \times T}$)",
                 ha="left", va="center", fontsize=8.8, fontweight="bold",
                 color=S.BLUE_D, fontfamily=S.HEAD)
         mat = W_CAUSAL
@@ -73,7 +68,6 @@ def _draw_layer(stage: int) -> None:
     ax_hm = fig.add_axes([0.085, 0.22, 0.355, 0.56])
     display_mat = mat.copy()
     if stage >= 2:
-        # Mask upper triangle visually as NaN for clean grey fill
         for i in range(4):
             for j in range(i + 1, 4):
                 display_mat[i, j] = np.nan
@@ -82,7 +76,6 @@ def _draw_layer(stage: int) -> None:
     cmap.set_bad(color="#F1F3F5")
     ax_hm.imshow(display_mat, cmap=cmap, vmin=0.0, vmax=0.85, aspect="auto")
 
-    # Crisp white cell gridlines
     ax_hm.set_xticks(np.arange(4))
     ax_hm.set_yticks(np.arange(4))
     ax_hm.set_xticklabels([f'"{t}"' for t in TOKENS], fontsize=9.5, fontweight="bold", color=S.BLUE_D)
@@ -99,13 +92,11 @@ def _draw_layer(stage: int) -> None:
     ax_hm.set_xlabel("Key token", fontsize=8.8, fontweight="bold", color=S.GREY, labelpad=4)
     ax_hm.xaxis.set_label_position("top")
 
-    # Annotate every cell cleanly
     for i in range(4):
         for j in range(4):
             is_future = j > i
             val = mat[i, j]
             if is_future and stage == 1:
-                # Highlight leak cell with red box
                 ax_hm.add_patch(FancyBboxPatch(
                     (j - 0.44, i - 0.44), 0.88, 0.88,
                     boxstyle="round,pad=0.02,rounding_size=0.08",
@@ -121,12 +112,15 @@ def _draw_layer(stage: int) -> None:
                 ax_hm.text(j, i, f"{val:.2f}", ha="center", va="center",
                            fontsize=10.0, fontweight="bold", color=tc, zorder=5)
 
+    leak_val = W_UNMASKED[2, 3]
     if stage == 1:
-        ax.text(24.0, 14.8, r'Row "bad" sees future "book" ($0.09$) $\Rightarrow$ copies target!',
-                ha="center", va="center", fontsize=9.0, fontweight="bold", color=S.CORAL)
+        ax.text(24.0, 14.8,
+                rf'Row "bad" sees future "book" (${leak_val:.2f}$) $\Rightarrow$ copies target!',
+                ha="center", va="center", fontsize=8.9, fontweight="bold", color=S.CORAL)
     else:
-        ax.text(24.0, 14.8, r'Masked before softmax $\Rightarrow$ one-pass parallel LM training',
-                ha="center", va="center", fontsize=9.0, fontweight="bold", color=S.TEAL)
+        ax.text(24.0, 14.8,
+                r"Mask before softmax ($\mathtt{tril}$) $\Rightarrow$ parallel LM training",
+                ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.TEAL)
 
     # ------------------------------------------------------------------
     # RIGHT HALF (Stage 3): Real Matplotlib Grouped Bar Chart (Lab 6 Cell 11)
@@ -165,7 +159,6 @@ def _draw_layer(stage: int) -> None:
             ax_b.text(bar.get_x() + bar.get_width() / 2, h + 0.6, f"{h:.2f}",
                       ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=S.TEAL)
 
-        # Clean LaTeX variance & saturation insight card
         _rbox(ax, 50.2, 12.2, 48.0, 22.8, S.WASH, S.AMBER, lw=1.2, rad=1.3)
         ax.text(74.2, 31.2,
                 r"$\mathrm{Var}(q \cdot k) = d_k \;\;\Longrightarrow\;\; \mathrm{Var}\!\left(\frac{q \cdot k}{\sqrt{d_k}}\right) = 1$",

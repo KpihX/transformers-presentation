@@ -12,4 +12,4 @@ caption: The equations I would write on the board, kept ready for your questions
 
 ## Notes
 
-Annexe. These are the equations I would write on the board if you asked about the mechanism: scaled dot-product attention, the multi-head construction and its four-d-squared parameter count, the feed-forward network with its expansion factor, the two residual and LayerNorm updates, sinusoidal positional encoding, and the low-rank update I tried. I can expand any of them.
+Annexe. These are the exact Lab 6 equations I would write on the board if asked about the mechanism: fused QKV projection, scaled dot-product attention with causal mask, multi-head output projection with four-d-squared weights, position-wise FFN, Post-Norm residual updates with Dropout, and scaled embeddings plus sinusoidal positional encoding.

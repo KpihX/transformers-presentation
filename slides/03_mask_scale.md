@@ -11,7 +11,7 @@ caption: Causal masking blocks future leaks in parallel training; scaling by 1/â
 
 ## Notes
 
-Click 1: In the four-by-four matrix on "Not a bad book", parallel training lets "bad" see future token "book" with weight 0.09, so it can simply copy the target.
+Click 1: In the four-by-four matrix on "Not a bad book", parallel training lets "bad" see future token "book" with weight 0.12, so it can simply copy the target.
 
 Click 2: The causal mask sets the upper triangle to minus infinity before softmax, zeroing future weights while keeping one-pass parallel training.
 
