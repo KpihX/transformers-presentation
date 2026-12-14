@@ -17,4 +17,4 @@ Click 2: Each token projects into Query, Key, and Value via X W transpose plus b
 
 Click 3: Dot products, scaling by root d_k, and softmax give "bad" weight 0.85 on "Not" and 0.05 on itself. Multiplying attention weights A by V flips "bad" from minus 0.80 to plus 0.84.
 
-Click 4: Two traps remain: peeking at future token "book", and variance explosion as d_k grows.
+Click 4: Notice two details in that calculation: why did we mask "book" to zero, and why divide scores by root d_k?

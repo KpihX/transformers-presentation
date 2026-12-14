@@ -175,12 +175,12 @@ def _draw_layer(stage: int) -> None:
                 ha="center", va="center", fontsize=8.8, fontweight="bold", color=S.TEAL)
 
     # ------------------------------------------------------------------
-    # STAGE 4: Crisp Bottom Narrative Cliffhanger
+    # STAGE 4: Crisp Bottom Narrative Cliffhanger (bridges directly to Slide 3)
     # ------------------------------------------------------------------
     if stage >= 4:
         _rbox(ax, 1.8, 0.8, 96.6, 8.0, "#FDF2F3", S.CORAL, lw=1.2, rad=1.0)
         ax.text(50.1, 4.8,
-                r'Two traps remain:  (1) "bad" peeks at future "book"   |   (2) Dot products explode as $d_k$ grows',
+                r'Two questions arise:  (1) Why forbid "bad" from seeing "book"?   |   (2) Why divide by $\sqrt{d_k}$?',
                 ha="center", va="center", fontsize=9.4, fontweight="bold", color=S.CORAL)
 
     S.save_fig(fig, f"s02_{stage}")
