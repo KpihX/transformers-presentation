@@ -11,10 +11,10 @@ caption: Stackable blocks match PyTorch to 4.77×10⁻⁷; KV caching turns quad
 
 ## Notes
 
-Click 1: One block pairs causal multi-head attention, which mixes tokens, with a feed-forward network refining each token independently, wrapped in residuals and layer norm. My implementation matches PyTorch to 4.77e-7.
+Click 1: One block pairs causal multi-head attention with a token-wise FFN, wrapped in residuals and layer norm, matching PyTorch to 4.77e-7.
 
-Click 2: Stacking four blocks with width 200 and 50,001 BPE tokens forms our decoder-only language model. Shifted next-token training drops loss from 10.82 to 7.32 in 150 steps.
+Click 2: Stacking four blocks (d = 200, 50,001 BPE tokens) forms our language model; shifted next-token training drops loss from 10.82 to 7.32 in 150 steps.
 
-Click 3: For generation, naive decoding recomputes past keys and values quadratically. Caching K and V per layer makes each token linear: at 400 tokens on CPU, runtime drops from 3.99 to 0.79 seconds, five times faster with identical text.
+Click 3: Naive decoding recomputes past keys and values quadratically. KV caching makes each step linear: at 400 tokens on CPU, runtime drops from 3.99 to 0.79 seconds (5x faster, identical text).
 
-Click 4: Loading the 12-hour pretrained checkpoint, we now swap only the head for sentiment.
+Click 4: From the 12-hour checkpoint, we swap only the head for sentiment.

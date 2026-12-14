@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import style as S  # noqa: E402
 from example_data import HEAD_STATS_PREV, HEAD_STATS_SOS, TOKENS, W_CAUSAL, W_HEAD1_LOCAL  # noqa: E402
 
-FIGURE_KEYS = ("s04_1", "s04_2", "s04_3", "s04_4")
+FIGURE_KEYS = ("s04_1", "s04_2", "s04_3", "s04_4", "s04_5")
 CANVAS = (9.16, 4.02)
 
 CMAP_BLUE = LinearSegmentedColormap.from_list("h1_blue", ["#F7FAFE", "#BDD7F4", "#0055B8"])
@@ -134,7 +134,8 @@ def _draw_layer(stage: int) -> None:
         )
 
     # ------------------------------------------------------------------
-    # STAGE 3: Order Blindness Flaw + Real Matplotlib Sinusoidal PE Plot
+    # STAGE 3 & 4: Sinusoidal PE Plot  |  STAGE 5: Replaces PE plot with
+    # Relative-Distance Proof PE_p . PE_q = sum cos(w_i (p - q)) (Lab 6 Cell 22)
     # ------------------------------------------------------------------
     if stage >= 3:
         ax.text(54.2, 95.2, "FLAW: ATTENTION IS ORDER-BLIND", ha="left", va="center",
@@ -147,39 +148,80 @@ def _draw_layer(stage: int) -> None:
                 r"Without PE: $\mathrm{MHA}(\pi(X)) = \pi(\mathrm{MHA}(X))$   (Lab 6: True)",
                 ha="center", va="center", fontsize=8.7, fontweight="bold", color=S.CORAL)
 
-        ax.text(54.2, 71.5, r"FIX: $X_{\mathrm{in}} = \mathrm{Embed}(\mathrm{src})\sqrt{d} + \mathrm{PE} \in \mathbb{R}^{B \times T \times d}$",
-                ha="left", va="center", fontsize=8.4, fontweight="bold", color=S.TEAL)
-        ax.text(76.3, 64.0,
-                r"$\mathrm{PE}_{(p,\,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \quad \mathrm{PE}_{(p,\,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right)$",
-                ha="center", va="center", fontsize=9.0, color=S.INK)
+        if stage < 5:
+            ax.text(54.2, 71.5, r"FIX: $X_{\mathrm{in}} = \mathrm{Embed}(\mathrm{src})\sqrt{d} + \mathrm{PE} \in \mathbb{R}^{B \times T \times d}$",
+                    ha="left", va="center", fontsize=8.4, fontweight="bold", color=S.TEAL)
+            ax.text(76.3, 64.0,
+                    r"$\mathrm{PE}_{(p,\,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \quad \mathrm{PE}_{(p,\,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right)$",
+                    ha="center", va="center", fontsize=9.0, color=S.INK)
 
-        ax_pe = fig.add_axes([0.585, 0.21, 0.390, 0.355])
-        p_cont = np.linspace(-0.15, 3.25, 200)
-        # Authentic Vaswani/Lab 6 PE curves for i = 0: sin(p) and cos(p)
-        ax_pe.plot(p_cont, np.sin(p_cont), color=S.BLUE, lw=2.0, label=r"$\mathrm{PE}_{(p,0)} = \sin(p)$")
-        ax_pe.plot(p_cont, np.cos(p_cont), color=S.TEAL, lw=2.0, ls="--", label=r"$\mathrm{PE}_{(p,1)} = \cos(p)$")
-        ax_pe.axhline(0, color=S.GREY_P, lw=0.9)
+            ax_pe = fig.add_axes([0.585, 0.21, 0.390, 0.355])
+            p_cont = np.linspace(-0.15, 3.25, 200)
+            # Authentic Vaswani/Lab 6 PE curves for i = 0: sin(p) and cos(p)
+            ax_pe.plot(p_cont, np.sin(p_cont), color=S.BLUE, lw=2.0, label=r"$\mathrm{PE}_{(p,0)} = \sin(p)$")
+            ax_pe.plot(p_cont, np.cos(p_cont), color=S.TEAL, lw=2.0, ls="--", label=r"$\mathrm{PE}_{(p,1)} = \cos(p)$")
+            ax_pe.axhline(0, color=S.GREY_P, lw=0.9)
 
-        for p, tok in enumerate(TOKENS):
-            ax_pe.axvline(p, color=S.GREY_P, lw=0.8, ls=":")
-            ax_pe.scatter([p], [np.sin(p)], s=42, color=S.BLUE_D, zorder=5)
-            ax_pe.scatter([p], [np.cos(p)], s=36, color=S.TEAL, zorder=5)
+            for p, tok in enumerate(TOKENS):
+                ax_pe.axvline(p, color=S.GREY_P, lw=0.8, ls=":")
+                ax_pe.scatter([p], [np.sin(p)], s=42, color=S.BLUE_D, zorder=5)
+                ax_pe.scatter([p], [np.cos(p)], s=36, color=S.TEAL, zorder=5)
 
-        ax_pe.set_xticks([0, 1, 2, 3])
-        ax_pe.set_xticklabels([f'p={i}\n"{t}"' for i, t in enumerate(TOKENS)],
-                              fontsize=8.6, fontweight="bold", color=S.INK)
-        ax_pe.set_ylim(-1.25, 1.55)
-        ax_pe.set_yticks([-1, 0, 1])
-        ax_pe.tick_params(axis="y", labelsize=8.0, colors=S.GREY)
-        ax_pe.spines["top"].set_visible(False)
-        ax_pe.spines["right"].set_visible(False)
-        ax_pe.spines["left"].set_color(S.GREY_L)
-        ax_pe.spines["bottom"].set_color(S.GREY_L)
-        ax_pe.legend(frameon=True, facecolor=S.PAPER, edgecolor=S.GREY_P,
-                     fontsize=7.8, loc="upper center", ncol=2)
+            ax_pe.set_xticks([0, 1, 2, 3])
+            ax_pe.set_xticklabels([f'p={i}\n"{t}"' for i, t in enumerate(TOKENS)],
+                                  fontsize=8.6, fontweight="bold", color=S.INK)
+            ax_pe.set_ylim(-1.25, 1.55)
+            ax_pe.set_yticks([-1, 0, 1])
+            ax_pe.tick_params(axis="y", labelsize=8.0, colors=S.GREY)
+            ax_pe.spines["top"].set_visible(False)
+            ax_pe.spines["right"].set_visible(False)
+            ax_pe.spines["left"].set_color(S.GREY_L)
+            ax_pe.spines["bottom"].set_color(S.GREY_L)
+            ax_pe.legend(frameon=True, facecolor=S.PAPER, edgecolor=S.GREY_P,
+                         fontsize=7.8, loc="upper center", ncol=2)
+        else:
+            # STAGE 5: Replace PE formula + plot with exact relative-distance dot-product proof
+            ax.text(54.2, 71.8, "WHY IT ENCODES RELATIVE DISTANCE (Lab 6 Cell 22)",
+                    ha="left", va="center", fontsize=8.3, fontweight="bold",
+                    color=S.TEAL, fontfamily=S.HEAD)
+            ax.text(76.3, 64.2,
+                    r"$\mathrm{PE}_p \cdot \mathrm{PE}_q = \sum_{i=0}^{d/2-1} \cos(\omega_i (p - q)),\quad \omega_i = 10000^{-2i/d}$",
+                    ha="center", va="center", fontsize=9.1, color=S.INK)
+
+            # Exact Lab 6 Cell 22 computation: d = 64, 100 positions, dot product with pos = 20
+            d_pe = 64
+            pos = np.arange(100, dtype=float)[:, None]
+            div = np.exp(np.arange(0, d_pe, 2, dtype=float) * (-np.log(10000.0) / d_pe))
+            pe_mat = np.zeros((100, d_pe))
+            pe_mat[:, 0::2] = np.sin(pos * div)
+            pe_mat[:, 1::2] = np.cos(pos * div)
+            dots = pe_mat @ pe_mat[20]
+
+            ax_dp = fig.add_axes([0.585, 0.220, 0.390, 0.340])
+            ax_dp.plot(np.arange(100), dots, color=S.BLUE, lw=2.0, zorder=4)
+            ax_dp.axvline(20, color=S.CORAL, ls=":", lw=1.3, zorder=3)
+            ax_dp.scatter([20], [dots[20]], s=44, color=S.CORAL, zorder=5)
+            ax_dp.annotate(r"peak $= d/2 = 32$ ($p=q=20$)",
+                           xy=(20, dots[20]), xytext=(36, 30.2),
+                           fontsize=8.0, fontweight="bold", color=S.CORAL,
+                           arrowprops=dict(arrowstyle="->", color=S.CORAL, lw=1.2))
+            ax_dp.set_xlim(0, 99)
+            ax_dp.set_ylim(10.5, 34.5)
+            ax_dp.set_xticks([0, 20, 40, 60, 80, 100])
+            ax_dp.set_yticks([15, 20, 25, 30])
+            ax_dp.set_xlabel(r"Position $p$ (dot product with $q = 20$, $d = 64$)",
+                             fontsize=8.0, fontweight="bold", color=S.GREY)
+            ax_dp.set_ylabel(r"$\mathrm{PE}_p \cdot \mathrm{PE}_{20}$",
+                             fontsize=8.2, fontweight="bold", color=S.GREY)
+            ax_dp.tick_params(labelsize=7.8, colors=S.GREY)
+            ax_dp.grid(color=S.GREY_P, lw=0.7, zorder=0)
+            ax_dp.spines["top"].set_visible(False)
+            ax_dp.spines["right"].set_visible(False)
+            ax_dp.spines["left"].set_color(S.GREY_L)
+            ax_dp.spines["bottom"].set_color(S.GREY_L)
 
     # ------------------------------------------------------------------
-    # STAGE 4: Shape Invariance Banner
+    # STAGE 4 & 5: Shape Invariance Banner
     # ------------------------------------------------------------------
     if stage >= 4:
         _rbox(ax, 1.8, 0.8, 96.6, 8.2, "#EDF8F6", S.TEAL, lw=1.2, rad=1.0)
@@ -191,7 +233,7 @@ def _draw_layer(stage: int) -> None:
 
 
 def render() -> None:
-    for stage in (1, 2, 3, 4):
+    for stage in (1, 2, 3, 4, 5):
         _draw_layer(stage)
 
 
