@@ -148,7 +148,7 @@ def _draw_layer(stage: int) -> None:
                 r"Without PE: $\mathrm{MHA}(\pi(X)) = \pi(\mathrm{MHA}(X))$   (Lab 6: True)",
                 ha="center", va="center", fontsize=8.7, fontweight="bold", color=S.CORAL)
 
-        if stage < 5:
+        if stage < 4:
             ax.text(54.2, 71.5, r"FIX: $X_{\mathrm{in}} = \mathrm{Embed}(\mathrm{src})\sqrt{d} + \mathrm{PE} \in \mathbb{R}^{B \times T \times d}$",
                     ha="left", va="center", fontsize=8.4, fontweight="bold", color=S.TEAL)
             ax.text(76.3, 64.0,
@@ -180,7 +180,7 @@ def _draw_layer(stage: int) -> None:
             ax_pe.legend(frameon=True, facecolor=S.PAPER, edgecolor=S.GREY_P,
                          fontsize=7.8, loc="upper center", ncol=2)
         else:
-            # STAGE 5: Replace PE formula + plot with exact relative-distance dot-product proof
+            # STAGE 4 & 5: Replace PE formula + plot with exact relative-distance dot-product proof
             ax.text(54.2, 71.8, "WHY IT ENCODES RELATIVE DISTANCE (Lab 6 Cell 22)",
                     ha="left", va="center", fontsize=8.3, fontweight="bold",
                     color=S.TEAL, fontfamily=S.HEAD)
@@ -221,9 +221,9 @@ def _draw_layer(stage: int) -> None:
             ax_dp.spines["bottom"].set_color(S.GREY_L)
 
     # ------------------------------------------------------------------
-    # STAGE 4 & 5: Shape Invariance Banner
+    # STAGE 5: Shape Invariance Banner (final click)
     # ------------------------------------------------------------------
-    if stage >= 4:
+    if stage >= 5:
         _rbox(ax, 1.8, 0.8, 96.6, 8.2, "#EDF8F6", S.TEAL, lw=1.2, rad=1.0)
         ax.text(50.1, 4.9,
                 r"Shape Invariance:  $\mathbf{X}_{\mathrm{in}} \in \mathbb{R}^{B \times T \times d} \;\longrightarrow\; \mathbf{Y}_{\mathrm{out}} \in \mathbb{R}^{B \times T \times d}$   (blocks stack arbitrarily deep)",

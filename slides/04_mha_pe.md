@@ -17,6 +17,6 @@ Click 2: On "Not a bad book", Head 1 tracks the previous token (0.64 in Layer 1 
 
 Click 3: Attention is order-blind: permuting inputs permutes outputs identically. Scaling embeddings by root d and adding sinusoidal PE restores word order.
 
-Click 4: Input and output share shape (B, T, d), making blocks stackable.
+Click 4: Crucially, the PE dot product reduces to a sum of cosines of (p minus q): it encodes relative distance, peaking at d over 2 when p equals q.
 
-Click 5: Crucially, the PE dot product reduces to a sum of cosines of (p minus q): it encodes relative distance, peaking at d over 2 when p equals q.
+Click 5: Finally, input and output share shape (B, T, d), making blocks stackable arbitrarily deep.
