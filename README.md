@@ -12,13 +12,26 @@ A five-minute oral deck built from markdown. Markdown owns every word that appea
 - `figure:` couples an annex to its image under `build/figs/`.
 - Filename order is slide order. `01_title.md` to `07_statement.md` form the main deck: 1 title, 5 key body slides and 1 closing statement. `A1_formulas.md`, `A2_shapes.md` and `A3_numbers.md` are the three Q&A annexes.
 
+## Setup
+
+Python 3.12 or newer and `uv` are required. The PDF preview step also needs
+LibreOffice (`soffice`) and `pdftoppm` on `PATH`.
+
+```bash
+uv sync
+```
+
+`uv sync` reads `pyproject.toml`, creates `.venv/` and installs the five Python
+dependencies (numpy, matplotlib, python-pptx, Pillow and lxml). The virtual
+environment is gitignored. Never use `pip` here.
+
 ## Build and navigation
 
 The assembled deck is `build/Transformers_Presentation.pptx`.
 
-From this folder, after creating the locked environment with `uv sync`:
+From this folder, after `uv sync`:
 
-```
+```bash
 uv run python render.py check
 uv run python render.py figs
 uv run python render.py all
