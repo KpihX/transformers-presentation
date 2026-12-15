@@ -24,11 +24,9 @@ def run(script: Path) -> None:
 
 def check() -> None:
     print("==> scripts/check-dashes.sh")
-    # The gate's documented scope is the 14 slides plus RULES.md and README.md.
-    # Passing explicit files avoids scanning the French source-of-truth docs
-    # (FILM_NARRATIF.md, DECK_CONTRACT.md), whose prose legitimately uses
-    # typographic dashes and is not on-screen content.
-    prose = sorted((ROOT / "slides").glob("*.md")) + [ROOT / "RULES.md", ROOT / "README.md"]
+    # The gate's scope is the 10 slides plus README.md and the single reference
+    # AGENTS.md. Passing explicit files avoids scanning build artifacts.
+    prose = sorted((ROOT / "slides").glob("*.md")) + [ROOT / "README.md", ROOT / "AGENTS.md"]
     subprocess.run(
         ["sh", str(SCRIPTS / "check-dashes.sh"), *[str(p.relative_to(ROOT)) for p in prose]],
         check=True,
